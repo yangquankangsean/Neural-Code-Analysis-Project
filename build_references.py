@@ -6,7 +6,7 @@ as "correct". We therefore also compare every candidate's outputs on extra input
 
 What it does, per task:
   A. Extra inputs. Mistral Small 3.2 sees ONLY the task description (never a solution) and writes
-     10 new inputs (typical, edge and tricky cases). Saved in outputs/extra_inputs.jsonl, so
+     15 new inputs (typical, edge and tricky cases). Saved in outputs/extra_inputs.jsonl, so
      re-running never pays twice.
   B. Run every candidate on the test inputs + the extra inputs and record what it returns.
   C. Reference. Among candidates that pass the tests, find the largest group that returns
@@ -15,6 +15,15 @@ What it does, per task:
      No such group -> the task gets no reference and is left out.
   D. Label. correct   = passes the tests AND returns the reference's outputs on every input
             incorrect = everything else ("passes_tests_but_differs" are the interesting ones)
+
+  Checking the extra inputs (professor's suggestion): make_canonical_review.py runs the canonical
+  McEval-Hard solutions on every input and lists the ones where they disagree with our reference;
+  each was then checked by hand in outputs/canonical_review_verdicts.csv. This script applies
+  those verdicts (if the file exists):
+     invalid_input / ambiguous  -> the input is dropped before step B
+     canonical_right            -> the canonical output is the expected one: only candidates that
+                                   return it can become the reference
+     reference_right            -> nothing changes
 
 Usage (after generate_candidates.py and run_tests.py):
     python build_references.py --limit 3     # pilot: first 3 tasks (3 API calls)
@@ -29,6 +38,7 @@ Needs: pip install openai pandas pyarrow   and   OPENROUTER_API_KEY set (only fo
 """
 import argparse
 import ast
+import csv
 import json
 import os
 import pickle
@@ -52,6 +62,8 @@ MAX_INPUT_CHARS = 2000           # skip absurdly large inputs
 STOP_AT_USD = 1.00               # step A stops at this total
 PER_INPUT_TIMEOUT = 2            # seconds a candidate may spend on one input
 WORKERS = 8
+REVIEW_FILE = "outputs/canonical_review_verdicts.csv"   # hand-checked inputs (see docstring)
+DROP_VERDICTS = {"invalid_input", "ambiguous"}
 # Which model's solution to prefer as the reference, if several agree.
 REFERENCE_PREFERENCE = ["deepseek/deepseek-v3.2", "mistralai/mistral-small-3.2-24b-instruct",
                         "google/gemma-3-27b-it", "meta-llama/llama-3.1-8b-instruct"]
@@ -227,11 +239,28 @@ def normalise_code(code):
     return re.sub(r"\s+", " ", code or "").strip()
 
 
-def pick_reference(cands, outputs):
-    """cands: candidates of one task; outputs: candidate_id -> list of outputs (or None)."""
+def load_review(path):
+    """task_id -> {input text: (verdict, canonical output)} from the hand-checked review sheet."""
+    review = defaultdict(dict)
+    if path and os.path.exists(path):
+        with open(path, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["verdict"].strip():
+                    review[int(r["task_id"])][r["input"]] = (r["verdict"].strip(), r["canonical_output"])
+    return review
+
+
+def pick_reference(cands, outputs, expected=None):
+    """cands: candidates of one task; outputs: candidate_id -> list of outputs (or None);
+    expected: {input index: output} that the reference must return (hand-checked)."""
+    expected = expected or {}
     passing = [c for c in cands if c["test_status"] == "pass" and outputs.get(c["candidate_id"])]
     if not passing:
         return None, [], "no candidate passes the tests"
+    if expected:
+        passing = [c for c in passing if all(outputs[c["candidate_id"]][i] == o for i, o in expected.items())]
+        if not passing:
+            return None, [], "no passing candidate returns the hand-checked outputs"
     n = len(outputs[passing[0]["candidate_id"]])
     # inputs on which most passing candidates crash are probably invalid inputs: ignore them
     keep = [i for i in range(n)
@@ -266,6 +295,7 @@ def main():
     ap.add_argument("--data", default="data/mceval_hard_python.parquet")
     ap.add_argument("--candidates", default="outputs/candidates_tested.jsonl")
     ap.add_argument("--outdir", default="outputs")
+    ap.add_argument("--review", default=REVIEW_FILE, help="hand-checked review sheet ('' to ignore)")
     args = ap.parse_args()
 
     import pandas as pd
@@ -325,7 +355,8 @@ def main():
             print(f"  STOPPED at the ${STOP_AT_USD:.2f} limit; some tasks have no extra inputs yet.")
 
     # ---- B: run every candidate on test inputs + extra inputs ----
-    inputs, sources = {}, {}
+    review = load_review(args.review)
+    inputs, sources, expected, n_dropped = {}, {}, {}, 0
     for t in tasks:
         tid = t["task_id"]
         extra = []
@@ -334,10 +365,21 @@ def main():
                 extra += literal_calls(line, {t["name"]})
         base = test_inputs[tid]
         allin = dedupe(base + extra, t["name"])
+        verdicts = review.get(tid, {})
+        before = len(allin)
+        allin = [(a, k) for a, k in allin
+                 if verdicts.get(call_text(t["name"], a, k), ("",))[0] not in DROP_VERDICTS]
+        n_dropped += before - len(allin)
+        texts = [call_text(t["name"], a, k) for a, k in allin]
+        expected[tid] = {i: verdicts[x][1] for i, x in enumerate(texts)
+                         if verdicts.get(x, ("",))[0] == "canonical_right"}
         base_texts = {call_text(t["name"], a, k) for a, k in base}
         inputs[tid] = allin
         sources[tid] = ["tests" if call_text(t["name"], a, k) in base_texts else "extra" for a, k in allin]
 
+    if review:
+        print(f"Hand-checked inputs ({args.review}): {n_dropped} dropped, "
+              f"{sum(len(e) for e in expected.values())} with a corrected expected output")
     jobs = [(t, c) for t in tasks for c in by_task[t["task_id"]]]
     print(f"Step B: running {len(jobs)} candidates on their task's inputs ...")
 
@@ -352,7 +394,7 @@ def main():
     for t in tasks:
         tid, name = t["task_id"], t["name"]
         tc = by_task[tid]
-        ref, keep, why = pick_reference(tc, outputs)
+        ref, keep, why = pick_reference(tc, outputs, expected[tid])
         texts = [call_text(name, a, k) for a, k in inputs[tid]]
         if ref is None:
             ref_rows.append({"task_id": tid, "has_reference": False, "reason": why,

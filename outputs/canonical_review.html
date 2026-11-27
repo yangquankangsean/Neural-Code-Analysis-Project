@@ -1,0 +1,1961 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Generated-input review</title>
+<style>
+:root { --bg:#fafaf8; --fg:#1d1d1b; --card:#fff; --line:#ddd; --code:#f3f3f0; --accent:#8a4b00; }
+@media (prefers-color-scheme: dark) { :root { --bg:#171716; --fg:#e8e8e3; --card:#21211f; --line:#3a3a37; --code:#2a2a27; --accent:#f0b060; } }
+body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; max-width:980px; margin:0 auto; padding:16px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:16px 0; }
+h2 small { font-weight:normal; opacity:.7; font-size:.7em; }
+h3 { margin:.8em 0 .3em; font-size:1em; }
+pre { background:var(--code); padding:10px; border-radius:6px; overflow-x:auto; font-size:13px; }
+details { margin:.6em 0; } summary { cursor:pointer; color:var(--accent); } a { color:var(--accent); }
+table { border-collapse:collapse; font-size:13px; width:100%; } td, th { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+td code { white-space:pre-wrap; word-break:break-word; }
+</style></head><body>
+<h1>Generated-input review</h1>
+<p>Canonical solutions agree with our references on 745/745 original test inputs and 2312/2373 generated inputs (97.4%). 61 disagreeing inputs in 22 tasks; 50 of 600 sample labels would change if the canonical output were always right.</p>
+<p>For each row, decide from the <b>task description</b> (run the code if useful) and write one verdict in
+<code>canonical_review_sheet.csv</code>: <b>invalid_input</b> (the input breaks the description: drop it),
+<b>reference_right</b>, <b>canonical_right</b>, <b>both_wrong</b>, or <b>ambiguous</b> (the description doesn't say).
+Add a short reason in the notes, especially for canonical_right and both_wrong. The canonical solutions are not always right either.</p>
+<p><b>A</b>: <a href="#task-101">101</a>, <a href="#task-126">126</a>, <a href="#task-153">153</a>, <a href="#task-172">172</a>, <a href="#task-189">189</a>, <a href="#task-201">201</a>, <a href="#task-220">220</a> (21 rows) · <b>B</b>: <a href="#task-30">30</a>, <a href="#task-45">45</a>, <a href="#task-79">79</a>, <a href="#task-122">122</a>, <a href="#task-151">151</a>, <a href="#task-209">209</a>, <a href="#task-226">226</a> (20 rows) · <b>C</b>: <a href="#task-21">21</a>, <a href="#task-68">68</a>, <a href="#task-71">71</a>, <a href="#task-139">139</a>, <a href="#task-159">159</a>, <a href="#task-194">194</a>, <a href="#task-216">216</a>, <a href="#task-223">223</a> (20 rows)</p>
+
+<section id="task-101">
+  <h2>Task 101 <small>Java/42 · reviewer A · rows 1–1</small></h2>
+  <h3>Task description</h3><pre>import math
+from typing import List
+
+def square_permutations(A: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    Given a non-negative integer list A, if the sum of each pair of adjacent elements in the list is a perfect square, then the list is considered a square list.
+    Return the number of square permutations of A. Two permutations A1 and A2 are considered different if there exists an index i such that A1[i] != A2[i].
+
+    Args:
+        A: The input non-negative integer list.
+
+    Returns:
+        The number of square permutations of A.
+
+    Example:
+        &gt;&gt;&gt; square_permutations([1, 17, 8])
+        2
+
+        &gt;&gt;&gt; square_permutations([2, 2, 2])
+        1
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>1</td><td><code>square_permutations([])</code></td><td><code>1</code></td><td><code>0</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>import math
+from typing import List
+
+def square_permutations(A: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    Given a non-negative integer list A, if the sum of each pair of adjacent elements in the list is a perfect square, then the list is considered a square list.
+    Return the number of square permutations of A. Two permutations A1 and A2 are considered different if there exists an index i such that A1[i] != A2[i].
+
+    Args:
+        A: The input non-negative integer list.
+
+    Returns:
+        The number of square permutations of A.
+
+    Example:
+        &gt;&gt;&gt; square_permutations([1, 17, 8])
+        2
+
+        &gt;&gt;&gt; square_permutations([2, 2, 2])
+        1
+    &quot;&quot;&quot;
+    from collections import Counter
+    from functools import lru_cache
+
+    cnt = Counter(A)
+    nums = list(cnt.keys())
+    n = len(nums)
+    idx = {v: i for i, v in enumerate(nums)}
+    # build adjacency where sum is perfect square
+    graph = {i: [] for i in range(n)}
+    def is_square(x: int) -&gt; bool:
+        r = int(math.isqrt(x))
+        return r*r == x
+    for i in range(n):
+        for j in range(n):
+            if is_square(nums[i] + nums[j]):
+                graph[i].append(j)
+    init_counts = tuple(cnt[v] for v in nums)
+    @lru_cache(None)
+    def dfs(last: int, counts: tuple) -&gt; int:
+        if sum(counts) == 0:
+            return 1
+        total = 0
+        for nei in graph[last]:
+            if counts[nei] &gt; 0:
+                lst = list(counts)
+                lst[nei] -= 1
+                total += dfs(nei, tuple(lst))
+        return total
+    result = 0
+    for i in range(n):
+        if init_counts[i] &gt; 0:
+            lst = list(init_counts)
+            lst[i] -= 1
+            result += dfs(i, tuple(lst))
+    return result</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 8 agreeing passing candidates from 3 models)</summary><pre>import math
+from typing import List
+
+def square_permutations(A: List[int]) -&gt; int:
+    n = len(A)
+    if n &lt;= 1:
+        return 1
+
+    def is_square(x: int) -&gt; bool:
+        r = math.isqrt(x)
+        return r * r == x
+
+    freq = {}
+    for x in A:
+        freq[x] = freq.get(x, 0) + 1
+
+    vals = sorted(freq)
+    m = len(vals)
+
+    if m == 1:
+        return 1 if is_square(2 * vals[0]) else 0
+
+    target = tuple(freq[v] for v in vals)
+
+    adj = [[False] * m for _ in range(m)]
+    for i in range(m):
+        for j in range(m):
+            if is_square(vals[i] + vals[j]):
+                adj[i][j] = True
+
+    neighbors = [[j for j in range(m) if adj[i][j]] for i in range(m)]
+
+    parent = list(range(m))
+
+    def find(x: int) -&gt; int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for i in range(m):
+        for j in range(i + 1, m):
+            if adj[i][j]:
+                ri, rj = find(i), find(j)
+                if ri != rj:
+                    parent[ri] = rj
+
+    if len({find(i) for i in range(m)}) &gt; 1:
+        return 0
+
+    current = {}
+    for j in range(m):
+        used = [0] * m
+        used[j] = 1
+        current[(tuple(used), j)] = 1
+
+    for _ in range(1, n):
+        nxt = {}
+        for (used, last), ways in current.items():
+            for j in neighbors[last]:
+                if used[j] &lt; target[j]:
+                    new_used = list(used)
+                    new_used[j] += 1
+                    key = (tuple(new_used), j)
+                    nxt[key] = nxt.get(key, 0) + ways
+
+        current = nxt
+        if not current:
+            return 0
+
+    return sum(current.values())</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (1)</summary><ul><li><code>101-gemma-3-27b-it-0</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-126">
+  <h2>Task 126 <small>PHP/8 · reviewer A · rows 2–3</small></h2>
+  <h3>Task description</h3><pre>def compare_cards(trump_suit: str, card1: str, card2: str) -&gt; int:
+    &quot;&quot;&quot;
+    Compares two playing cards to determine which one is higher based on a given trump suit.
+    In this game, each card is represented by its suit and rank (e.g., &#x27;8D&#x27;, &#x27;QS&#x27;).
+    The trump suit is one of the four suits: Spades (S), Hearts (H), Diamonds (D), or Clubs (C).
+    The rules for comparison are as follows:
+    - If neither card is of the trump suit, the card with the higher rank wins.
+    - If both cards are of the trump suit, the card with the higher rank wins.
+    - If one card is of the trump suit and the other is not, the trump suit card wins regardless of rank.
+    - If both cards have the same rank, the result is a draw.
+    
+    Args:
+        trump_suit: The trump suit
+        card1: Card string
+        card2: Card string
+        
+    Returns:
+        1 if the first card wins, -1 if the second card wins, and 0 for a draw.
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>2</td><td><code>compare_cards(&#x27;C&#x27;, &#x27;JC&#x27;, &#x27;TC&#x27;)</code></td><td><code>1</code></td><td><code>EXC:TypeError</code></td></tr><tr><td>3</td><td><code>compare_cards(&#x27;S&#x27;, &#x27;TS&#x27;, &#x27;9S&#x27;)</code></td><td><code>1</code></td><td><code>EXC:TypeError</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>def compare_cards(trump_suit: str, card1: str, card2: str) -&gt; int:
+    &quot;&quot;&quot;
+    Compares two playing cards to determine which one is higher based on a given trump suit.
+    In this game, each card is represented by its suit and rank (e.g., &#x27;8D&#x27;, &#x27;QS&#x27;).
+    The trump suit is one of the four suits: Spades (S), Hearts (H), Diamonds (D), or Clubs (C).
+    The rules for comparison are as follows:
+    - If neither card is of the trump suit, the card with the higher rank wins.
+    - If both cards are of the trump suit, the card with the higher rank wins.
+    - If one card is of the trump suit and the other is not, the trump suit card wins regardless of rank.
+    - If both cards have the same rank, the result is a draw.
+    
+    Args:
+        trump_suit: The trump suit
+        card1: Card string
+        card2: Card string
+        
+    Returns:
+        1 if the first card wins, -1 if the second card wins, and 0 for a draw.
+    &quot;&quot;&quot;
+    RANK_ORDER = {
+        &#x27;2&#x27;: 2, &#x27;3&#x27;: 3, &#x27;4&#x27;: 4, &#x27;5&#x27;: 5, &#x27;6&#x27;: 6,
+        &#x27;7&#x27;: 7, &#x27;8&#x27;: 8, &#x27;9&#x27;: 9, &#x27;10&#x27;: 10,
+        &#x27;J&#x27;: 11, &#x27;Q&#x27;: 12, &#x27;K&#x27;: 13, &#x27;A&#x27;: 14
+    }
+    
+    rank1_str, suit1 = card1[:-1], card1[-1]
+    rank2_str, suit2 = card2[:-1], card2[-1]
+    
+    rank1 = RANK_ORDER.get(rank1_str)
+    rank2 = RANK_ORDER.get(rank2_str)
+    
+    is_trump1 = (suit1 == trump_suit)
+    is_trump2 = (suit2 == trump_suit)
+    
+    if is_trump1 and not is_trump2:
+        return 1
+    if is_trump2 and not is_trump1:
+        return -1
+    
+    if rank1 &gt; rank2:
+        return 1
+    if rank2 &gt; rank1:
+        return -1
+    return 0</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 9 agreeing passing candidates from 4 models)</summary><pre>def compare_cards(trump_suit: str, card1: str, card2: str) -&gt; int:
+    rank_values = {
+        &#x27;2&#x27;: 2,
+        &#x27;3&#x27;: 3,
+        &#x27;4&#x27;: 4,
+        &#x27;5&#x27;: 5,
+        &#x27;6&#x27;: 6,
+        &#x27;7&#x27;: 7,
+        &#x27;8&#x27;: 8,
+        &#x27;9&#x27;: 9,
+        &#x27;10&#x27;: 10,
+        &#x27;T&#x27;: 10,
+        &#x27;J&#x27;: 11,
+        &#x27;Q&#x27;: 12,
+        &#x27;K&#x27;: 13,
+        &#x27;A&#x27;: 14
+    }
+
+    suit_names = {
+        &#x27;SPADES&#x27;: &#x27;S&#x27;,
+        &#x27;HEARTS&#x27;: &#x27;H&#x27;,
+        &#x27;DIAMONDS&#x27;: &#x27;D&#x27;,
+        &#x27;CLUBS&#x27;: &#x27;C&#x27;
+    }
+
+    def normalize_suit(suit: str) -&gt; str:
+        suit = suit.strip().upper()
+        return suit_names.get(suit, suit[0] if suit else &quot;&quot;)
+
+    def parse_card(card: str):
+        card = card.strip().upper()
+        rank = card[:-1]
+        suit = normalize_suit(card[-1])
+        return rank_values[rank], suit
+
+    trump = normalize_suit(trump_suit)
+
+    rank1, suit1 = parse_card(card1)
+    rank2, suit2 = parse_card(card2)
+
+    is_trump1 = suit1 == trump
+    is_trump2 = suit2 == trump
+
+    if is_trump1 != is_trump2:
+        return 1 if is_trump1 else -1
+
+    if rank1 &gt; rank2:
+        return 1
+    if rank1 &lt; rank2:
+        return -1
+    return 0</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>126-gemma-3-27b-it-0</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>126-mistral-small-3.2-24b-instruct-0</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-153">
+  <h2>Task 153 <small>Python/28 · reviewer A · rows 4–6</small></h2>
+  <h3>Task description</h3><pre>from collections import deque
+from typing import List, Tuple, Union
+
+def string_transformation(A: str, B: str, rules: List[Tuple[str, str]]) -&gt; Union[int, str]:
+    &quot;&quot;&quot;
+    Perform string transformation from A to B using a set of transformation rules.
+
+    This function takes an initial string A and a target string B, along with a list
+    of transformation rules, and attempts to transform A into B using the rules.
+    A Breadth-First Search (BFS) algorithm is used to explore the possible transformations
+    up to a maximum of 10 steps. If A can be transformed into B within 10 steps, the function
+    returns the minimum number of steps required. If it&#x27;s not possible, the function returns
+    &quot;NO ANSWER!&quot;.
+
+    Parameters:
+    A (str): The initial string to be transformed.
+    B (str): The target string to be achieved.
+    rules (list of tuples): A list of transformation rules, where each rule is a tuple
+                            containing the source substring (to be replaced) and the
+                            target substring (to replace with).
+
+    Returns:
+    Union[int, str]: The minimum number of transformation steps if possible, otherwise &quot;NO ANSWER!&quot;.
+
+    Examples:
+    &gt;&gt;&gt; string_transformation(&quot;abcd&quot;, &quot;xyz&quot;, [(&quot;abc&quot;, &quot;xu&quot;), (&quot;ud&quot;, &quot;y&quot;), (&quot;y&quot;, &quot;yz&quot;)])
+    3
+    &gt;&gt;&gt; string_transformation(&quot;aaa&quot;, &quot;bbbb&quot;, [(&quot;a&quot;, &quot;b&quot;), (&quot;aa&quot;, &quot;bb&quot;), (&quot;aaa&quot;, &quot;bbb&quot;)])
+    &#x27;NO ANSWER!&#x27;
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>4</td><td><code>string_transformation(&#x27;aa&#x27;, &#x27;bb&#x27;, [(&#x27;a&#x27;, &#x27;b&#x27;)])</code></td><td><code>1</code></td><td><code>2</code></td></tr><tr><td>5</td><td><code>string_transformation(&#x27;abc&#x27;, &#x27;acb&#x27;, [(&#x27;b&#x27;, &#x27;c&#x27;), (&#x27;c&#x27;, &#x27;b&#x27;)])</code></td><td><code>&#x27;NO ANSWER!&#x27;</code></td><td><code>2</code></td></tr><tr><td>6</td><td><code>string_transformation(&#x27;abc&#x27;, &#x27;bac&#x27;, [(&#x27;a&#x27;, &#x27;b&#x27;), (&#x27;b&#x27;, &#x27;a&#x27;)])</code></td><td><code>&#x27;NO ANSWER!&#x27;</code></td><td><code>2</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from collections import deque
+from typing import List, Tuple, Union
+
+def string_transformation(A: str, B: str, rules: List[Tuple[str, str]]) -&gt; Union[int, str]:
+    &quot;&quot;&quot;
+    Perform string transformation from A to B using a set of transformation rules.
+
+    This function takes an initial string A and a target string B, along with a list
+    of transformation rules, and attempts to transform A into B using the rules.
+    A Breadth-First Search (BFS) algorithm is used to explore the possible transformations
+    up to a maximum of 10 steps. If A can be transformed into B within 10 steps, the function
+    returns the minimum number of steps required. If it&#x27;s not possible, the function returns
+    &quot;NO ANSWER!&quot;.
+
+    Parameters:
+    A (str): The initial string to be transformed.
+    B (str): The target string to be achieved.
+    rules (list of tuples): A list of transformation rules, where each rule is a tuple
+                            containing the source substring (to be replaced) and the
+                            target substring (to replace with).
+
+    Returns:
+    Union[int, str]: The minimum number of transformation steps if possible, otherwise &quot;NO ANSWER!&quot;.
+
+    Examples:
+    &gt;&gt;&gt; string_transformation(&quot;abcd&quot;, &quot;xyz&quot;, [(&quot;abc&quot;, &quot;xu&quot;), (&quot;ud&quot;, &quot;y&quot;), (&quot;y&quot;, &quot;yz&quot;)])
+    3
+    &gt;&gt;&gt; string_transformation(&quot;aaa&quot;, &quot;bbbb&quot;, [(&quot;a&quot;, &quot;b&quot;), (&quot;aa&quot;, &quot;bb&quot;), (&quot;aaa&quot;, &quot;bbb&quot;)])
+    &#x27;NO ANSWER!&#x27;
+    &quot;&quot;&quot;
+    # BFS setup
+    queue = deque([(A, 0)])
+    visited = {A: 0}
+
+    MAX_STEPS = 10
+
+    while queue:
+        current, steps = queue.popleft()
+        # If we&#x27;ve reached the target, return the number of steps
+        if current == B:
+            return steps
+        # If we&#x27;ve reached max depth, do not expand further
+        if steps &gt;= MAX_STEPS:
+            continue
+
+        # Try all transformation rules
+        for src, dst in rules:
+            start = 0
+            # Find all occurrences of src in current
+            while True:
+                idx = current.find(src, start)
+                if idx == -1:
+                    break
+                # Build the new transformed string
+                new_str = current[:idx] + dst + current[idx + len(src):]
+                # If we haven&#x27;t seen this string before at an equal or fewer number of steps
+                if new_str not in visited or visited[new_str] &gt; steps + 1:
+                    visited[new_str] = steps + 1
+                    queue.append((new_str, steps + 1))
+                # Move start to the next character for overlapping matches
+                start = idx + 1
+
+    # If BFS completes without finding B within MAX_STEPS
+    return &quot;NO ANSWER!&quot;</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 8 agreeing passing candidates from 3 models)</summary><pre>from collections import deque
+from typing import List, Tuple, Union
+
+def string_transformation(A: str, B: str, rules: List[Tuple[str, str]]) -&gt; Union[int, str]:
+    if A == B:
+        return 0
+
+    seen = {A}
+    queue = deque([(A, 0)])
+
+    while queue:
+        current, steps = queue.popleft()
+
+        if steps &gt;= 10:
+            continue
+
+        for source, target in rules:
+            if not source:
+                continue
+
+            nxt = current.replace(source, target)
+
+            if nxt == current or nxt in seen:
+                continue
+
+            if nxt == B:
+                return steps + 1
+
+            seen.add(nxt)
+            queue.append((nxt, steps + 1))
+
+    return &quot;NO ANSWER!&quot;</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (4)</summary><ul><li><code>153-gemma-3-27b-it-2</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>153-llama-3.1-8b-instruct-2</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>153-llama-3.1-8b-instruct-3</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>153-mistral-small-3.2-24b-instruct-3</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li></ul></details>
+</section>
+<section id="task-172">
+  <h2>Task 172 <small>Racket/37 · reviewer A · rows 7–16</small></h2>
+  <h3>Task description</h3><pre>import re
+from typing import List, Union
+
+def find_word_and_count(word: str, text: str) -&gt; Union[List[int], int]:
+    &quot;&quot;&quot;This function searches for a given word in a text, counting its occurrences and finding the position of its first appearance.
+    The search is case-insensitive and looks for complete word matches only.
+    If the word is not found, the function returns -1. Otherwise, it returns a list containing the count of occurrences and the position of the first occurrence.
+
+    Examples:
+    &gt;&gt;&gt; find_word_and_count(&quot;To&quot;, &quot;to be or not to be is a question&quot;)
+    [2, 0]
+    &gt;&gt;&gt; find_word_and_count(&quot;to&quot;, &quot;Did the Ottoman Empire lose its power at that time&quot;)
+    -1
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>7</td><td><code>find_word_and_count(&#x27;Python&#x27;, &#x27;I love Python and python is great&#x27;)</code></td><td><code>[2, 7]</code></td><td><code>[2, 2]</code></td></tr><tr><td>8</td><td><code>find_word_and_count(&#x27;cat&#x27;, &#x27;The cat in the hat sat on the mat&#x27;)</code></td><td><code>[1, 4]</code></td><td><code>[1, 1]</code></td></tr><tr><td>9</td><td><code>find_word_and_count(&#x27;is&#x27;, &#x27;This is a test is it not&#x27;)</code></td><td><code>[2, 5]</code></td><td><code>[2, 1]</code></td></tr><tr><td>10</td><td><code>find_word_and_count(&#x27;test&#x27;, &#x27;Testing the test function&#x27;)</code></td><td><code>[1, 12]</code></td><td><code>[1, 2]</code></td></tr><tr><td>11</td><td><code>find_word_and_count(&#x27;apple&#x27;, &#x27;An apple a day keeps the doctor away&#x27;)</code></td><td><code>[1, 3]</code></td><td><code>[1, 1]</code></td></tr><tr><td>12</td><td><code>find_word_and_count(&#x27;banana&#x27;, &#x27;I like bananas but not banana&#x27;)</code></td><td><code>[1, 23]</code></td><td><code>[1, 5]</code></td></tr><tr><td>13</td><td><code>find_word_and_count(&#x27;quick&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 4]</code></td><td><code>[1, 1]</code></td></tr><tr><td>14</td><td><code>find_word_and_count(&#x27;lazy&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 35]</code></td><td><code>[1, 7]</code></td></tr><tr><td>15</td><td><code>find_word_and_count(&#x27;fox&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 16]</code></td><td><code>[1, 3]</code></td></tr><tr><td>16</td><td><code>find_word_and_count(&#x27;dog&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 40]</code></td><td><code>[1, 8]</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>import re
+from typing import List, Union
+
+def find_word_and_count(word: str, text: str) -&gt; Union[List[int], int]:
+    &quot;&quot;&quot;This function searches for a given word in a text, counting its occurrences and finding the position of its first appearance.
+    The search is case-insensitive and looks for complete word matches only.
+    If the word is not found, the function returns -1. Otherwise, it returns a list containing the count of occurrences and the position of the first occurrence.
+
+    Examples:
+    &gt;&gt;&gt; find_word_and_count(&quot;To&quot;, &quot;to be or not to be is a question&quot;)
+    [2, 0]
+    &gt;&gt;&gt; find_word_and_count(&quot;to&quot;, &quot;Did the Ottoman Empire lose its power at that time&quot;)
+    -1
+    &quot;&quot;&quot;
+    words = re.findall(r&#x27;\b\w+\b&#x27;, text)
+    target = word.lower()
+    matches = [i for i, w in enumerate(words) if w.lower() == target]
+    if not matches:
+        return -1
+    return [len(matches), matches[0]]</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 7 agreeing passing candidates from 4 models)</summary><pre>import re
+from typing import List, Union
+
+def find_word_and_count(word: str, text: str) -&gt; Union[List[int], int]:
+    if not word:
+        return -1
+
+    pattern = re.compile(r&quot;\b&quot; + re.escape(word) + r&quot;\b&quot;, re.IGNORECASE)
+
+    count = 0
+    first_position = -1
+
+    for match in pattern.finditer(text):
+        count += 1
+        if first_position == -1:
+            first_position = match.start()
+
+    if count == 0:
+        return -1
+
+    return [count, first_position]</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>172-llama-3.1-8b-instruct-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>172-mistral-small-3.2-24b-instruct-4</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-189">
+  <h2>Task 189 <small>Rust/42 · reviewer A · rows 17–18</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def max_prime_factor_in_list(numbers: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    Finds the number with the largest prime factor in a given list of numbers.
+
+    The function iterates through each number in the list and calculates its largest prime factor. 
+    It then compares these factors to find the number with the largest prime factor.
+
+    Arguments:
+    - numbers: A list of integers.
+
+    Returns:
+    - The number from the list that has the largest prime factor.
+
+    Examples:
+    &gt;&gt;&gt; max_prime_factor_in_list([36, 38, 40, 42])
+    38
+    &gt;&gt;&gt; max_prime_factor_in_list([10, 15, 21, 22])
+    22
+    &gt;&gt;&gt; max_prime_factor_in_list([7, 11, 13, 19])
+    19
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>17</td><td><code>max_prime_factor_in_list([1, 1, 1, 1, 1])</code></td><td><code>1</code></td><td><code>None</code></td></tr><tr><td>18</td><td><code>max_prime_factor_in_list([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])</code></td><td><code>1</code></td><td><code>None</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def max_prime_factor_in_list(numbers: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    Finds the number with the largest prime factor in a given list of numbers.
+
+    The function iterates through each number in the list and calculates its largest prime factor. 
+    It then compares these factors to find the number with the largest prime factor.
+
+    Arguments:
+    - numbers: A list of integers.
+
+    Returns:
+    - The number from the list that has the largest prime factor.
+
+    Examples:
+    &gt;&gt;&gt; max_prime_factor_in_list([36, 38, 40, 42])
+    38
+    &gt;&gt;&gt; max_prime_factor_in_list([10, 15, 21, 22])
+    22
+    &gt;&gt;&gt; max_prime_factor_in_list([7, 11, 13, 19])
+    19
+    &quot;&quot;&quot;
+    import math
+
+    def largest_prime_factor(n: int) -&gt; int:
+        n = abs(n)
+        max_pf = -1
+        # Factor out 2s
+        while n % 2 == 0:
+            max_pf = 2
+            n //= 2
+        # Factor odd numbers
+        for i in range(3, int(math.isqrt(n)) + 1, 2):
+            while n % i == 0:
+                max_pf = i
+                n //= i
+        # If remainder is a prime &gt; 2
+        if n &gt; 1:
+            max_pf = n
+        return max_pf
+
+    best_num = None
+    best_pf = -1
+    for num in numbers:
+        pf = largest_prime_factor(num)
+        if pf &gt; best_pf:
+            best_pf = pf
+            best_num = num
+    return best_num</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 17 agreeing passing candidates from 4 models)</summary><pre>from typing import List
+
+def max_prime_factor_in_list(numbers: List[int]) -&gt; int:
+    def largest_prime_factor(n: int) -&gt; int:
+        n = abs(n)
+        if n &lt; 2:
+            return n
+
+        last = 1
+
+        while n % 2 == 0:
+            last = 2
+            n //= 2
+
+        d = 3
+        while d * d &lt;= n:
+            while n % d == 0:
+                last = d
+                n //= d
+            d += 2
+
+        if n &gt; 1:
+            last = n
+
+        return last
+
+    best_number = 0
+    best_factor = -1
+
+    for number in numbers:
+        factor = largest_prime_factor(number)
+        if factor &gt; best_factor:
+            best_factor = factor
+            best_number = number
+
+    return best_number</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>189-llama-3.1-8b-instruct-5</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>189-mistral-small-3.2-24b-instruct-5</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-201">
+  <h2>Task 201 <small>Shell/6 · reviewer A · rows 19–19</small></h2>
+  <h3>Task description</h3><pre>def evaluate_hand(ranks: str, suits: str) -&gt; str:
+    &quot;&quot;&quot;
+    Evaluate poker hands based on given ranks and suits.
+    The function takes two strings: one for ranks and one for suits, each value separated by spaces.
+    Returns the best hand type: &quot;Flush&quot;, &quot;Three of a Kind&quot;, &quot;Pair&quot;, or &quot;High Card&quot;.
+    &gt;&gt;&gt; evaluate_hand(&quot;2 3 4 5 6&quot;, &quot;H H H H H&quot;)
+    &#x27;Flush&#x27;
+    &gt;&gt;&gt; evaluate_hand(&quot;4 4 4 7 8&quot;, &quot;H D S C H&quot;)
+    &#x27;Three of a Kind&#x27;
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>19</td><td><code>evaluate_hand(&#x27;7 7 7 7 2&#x27;, &#x27;H D S C H&#x27;)</code></td><td><code>&#x27;High Card&#x27;</code></td><td><code>&#x27;Three of a Kind&#x27;</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>def evaluate_hand(ranks: str, suits: str) -&gt; str:
+    &quot;&quot;&quot;
+    Evaluate poker hands based on given ranks and suits.
+    The function takes two strings: one for ranks and one for suits, each value separated by spaces.
+    Returns the best hand type: &quot;Flush&quot;, &quot;Three of a Kind&quot;, &quot;Pair&quot;, or &quot;High Card&quot;.
+    &gt;&gt;&gt; evaluate_hand(&quot;2 3 4 5 6&quot;, &quot;H H H H H&quot;)
+    &#x27;Flush&#x27;
+    &gt;&gt;&gt; evaluate_hand(&quot;4 4 4 7 8&quot;, &quot;H D S C H&quot;)
+    &#x27;Three of a Kind&#x27;
+    &quot;&quot;&quot;
+    # Split the input strings into lists
+    rank_list = ranks.split()
+    suit_list = suits.split()
+
+    # Check for Flush: all suits are the same
+    if len(set(suit_list)) == 1:
+        return &quot;Flush&quot;
+
+    # Count occurrences of each rank
+    from collections import Counter
+    rank_counts = Counter(rank_list)
+
+    # Check for Three of a Kind
+    if any(count &gt;= 3 for count in rank_counts.values()):
+        return &quot;Three of a Kind&quot;
+
+    # Check for Pair
+    if any(count == 2 for count in rank_counts.values()):
+        return &quot;Pair&quot;
+
+    # Otherwise, High Card
+    return &quot;High Card&quot;</pre></details>
+  <details><summary>Our reference (mistralai/mistral-small-3.2-24b-instruct; group of 13 agreeing passing candidates from 3 models)</summary><pre>def evaluate_hand(ranks: str, suits: str) -&gt; str:
+    rank_list = [r.strip() for r in ranks.split()]
+    suit_list = [s.strip() for s in suits.split()]
+
+    if len(set(suit_list)) == 1:
+        return &quot;Flush&quot;
+
+    rank_counts = {}
+    for rank in rank_list:
+        rank_counts[rank] = rank_counts.get(rank, 0) + 1
+
+    if any(count == 3 for count in rank_counts.values()):
+        return &quot;Three of a Kind&quot;
+
+    if any(count == 2 for count in rank_counts.values()):
+        return &quot;Pair&quot;
+
+    return &quot;High Card&quot;</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (4)</summary><ul><li><code>201-deepseek-v3.2-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>201-gemma-3-27b-it-5</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>201-llama-3.1-8b-instruct-1</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>201-mistral-small-3.2-24b-instruct-4</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-220">
+  <h2>Task 220 <small>Tcl/39 · reviewer A · rows 20–21</small></h2>
+  <h3>Task description</h3><pre>def maximize_value(n: int, m: int, item_list: list[list[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    This function calculates the maximum value achievable within a given budget when purchasing a set of items,
+    each with its own price and importance. The value of an item is its price multiplied by its importance.
+    The function uses dynamic programming to solve this variation of the 0/1 knapsack problem.
+
+    Args:
+        n (int): The total money available.
+        m (int): The number of items available for purchase.
+        item_list (list of lists): A list where each element is a list of two integers [price, importance] of an item.
+
+    Returns:
+        int: The maximum total value of the items that can be purchased without exceeding the budget.
+
+    Example usage:
+    &gt;&gt;&gt; maximize_value(1000, 5, [[800, 2], [400, 5], [300, 5], [400, 3], [200, 2]])
+    3900
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>20</td><td><code>maximize_value(100, 3, [[10, 1], [20, 2], [30, 3], [40, 4]])</code></td><td><code>140</code></td><td><code>300</code></td></tr><tr><td>21</td><td><code>maximize_value(100, 3, [[10, 1], [20, 2], [30, 3], [40, 4], [50, 5]])</code></td><td><code>140</code></td><td><code>420</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>def maximize_value(n: int, m: int, item_list: list[list[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    This function calculates the maximum value achievable within a given budget when purchasing a set of items,
+    each with its own price and importance. The value of an item is its price multiplied by its importance.
+    The function uses dynamic programming to solve this variation of the 0/1 knapsack problem.
+
+    Args:
+        n (int): The total money available.
+        m (int): The number of items available for purchase.
+        item_list (list of lists): A list where each element is a list of two integers [price, importance] of an item.
+
+    Returns:
+        int: The maximum total value of the items that can be purchased without exceeding the budget.
+
+    Example usage:
+    &gt;&gt;&gt; maximize_value(1000, 5, [[800, 2], [400, 5], [300, 5], [400, 3], [200, 2]])
+    3900
+    &quot;&quot;&quot;
+    # dp[j] will hold the maximum value achievable with a budget of j
+    dp = [0] * (n + 1)
+
+    # Process each item (0/1 knapsack)
+    for price, importance in item_list:
+        value = price * importance
+        # Traverse budgets in reverse to avoid reuse of the same item
+        for budget in range(n, price - 1, -1):
+            dp[budget] = max(dp[budget], dp[budget - price] + value)
+
+    return dp[n]</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 11 agreeing passing candidates from 4 models)</summary><pre>import math
+
+def maximize_value(n: int, m: int, item_list: list[list[int]]) -&gt; int:
+    if n &lt;= 0 or m &lt;= 0 or not item_list:
+        return 0
+
+    items = []
+    for price, importance in item_list[:m]:
+        if price &lt;= 0 or price &gt; n:
+            continue
+        value = price * importance
+        if value &lt;= 0:
+            continue
+        items.append((price, value))
+
+    if not items:
+        return 0
+
+    g = 0
+    for price, _ in items:
+        g = math.gcd(g, price)
+
+    if g &gt; 1:
+        capacity = n // g
+        items = [(price // g, value) for price, value in items]
+    else:
+        capacity = n
+
+    if capacity &lt;= 0:
+        return 0
+
+    if capacity &lt;= 200_000 and capacity * len(items) &lt;= 5_000_000:
+        dp = [0] * (capacity + 1)
+        for weight, value in items:
+            if weight &gt; capacity:
+                continue
+            for budget in range(capacity, weight - 1, -1):
+                candidate = dp[budget - weight] + value
+                if candidate &gt; dp[budget]:
+                    dp[budget] = candidate
+        return dp[capacity]
+
+    states = [(0, 0)]
+    for weight, value in items:
+        if weight &gt; capacity:
+            continue
+
+        limit = capacity - weight
+        merged = []
+        i = j = 0
+        best = -1
+        length = len(states)
+
+        while i &lt; length or (j &lt; length and states[j][0] &lt;= limit):
+            if i &gt;= length:
+                cost = states[j][0] + weight
+                val = states[j][1] + value
+                j += 1
+            elif j &gt;= length or states[j][0] &gt; limit:
+                cost, val = states[i]
+                i += 1
+            else:
+                cost1 = states[i][0]
+                cost2 = states[j][0] + weight
+
+                if cost1 &lt; cost2:
+                    cost, val = states[i]
+                    i += 1
+                elif cost2 &lt; cost1:
+                    cost = cost2
+                    val = states[j][1] + value
+                    j += 1
+                else:
+                    cost = cost1
+                    val1 = states[i][1]
+                    val2 = states[j][1] + value
+                    val = val1 if val1 &gt;= val2 else val2
+                    i += 1
+                    j += 1
+
+            if val &gt; best:
+                merged.append((cost, val))
+                best = val
+
+        states = merged
+
+    return states[-1][1] if states else 0</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>220-llama-3.1-8b-instruct-3</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>220-mistral-small-3.2-24b-instruct-4</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li></ul></details>
+</section>
+<section id="task-30">
+  <h2>Task 30 <small>Common Lisp/17 · reviewer B · rows 22–28</small></h2>
+  <h3>Task description</h3><pre>def segments_intersect(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float):
+    &quot;&quot;&quot;Define a function that accepts 8 real numbers representing the endpoints of two line segments in two-dimensional space. If the line segments do not intersect, return False, or return a tuple representing the x and y coordinates of the intersection point.
+
+    Example:
+    &gt;&gt;&gt; segments_intersect(0, 0, 1, 1, 1, 0, 0, 1)
+    (0.5, 0.5)
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>22</td><td><code>segments_intersect(0, 0, 1, 1, -1, -1, 1, 1)</code></td><td><code>False</code></td><td><code>(0, 0)</code></td></tr><tr><td>23</td><td><code>segments_intersect(0, 0, 1, 1, 1, 1, 2, 2)</code></td><td><code>False</code></td><td><code>(1, 1)</code></td></tr><tr><td>24</td><td><code>segments_intersect(0, 0, 1, 1, 0.5, 0.5, 1.5, 1.5)</code></td><td><code>False</code></td><td><code>(1, 1)</code></td></tr><tr><td>25</td><td><code>segments_intersect(0, 0, 1, 1, 0, 0, 1, 1)</code></td><td><code>False</code></td><td><code>(0, 0)</code></td></tr><tr><td>26</td><td><code>segments_intersect(0, 0, 1, 1, 0, 0, 0, 1)</code></td><td><code>False</code></td><td><code>(0.0, 0.0)</code></td></tr><tr><td>27</td><td><code>segments_intersect(0, 0, 1, 1, 1, 0, 0, 0)</code></td><td><code>False</code></td><td><code>(0.0, 0.0)</code></td></tr><tr><td>28</td><td><code>segments_intersect(0, 0, 1, 1, 0, 0, 0, 0)</code></td><td><code>False</code></td><td><code>(0, 0)</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>def segments_intersect(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float):
+    &quot;&quot;&quot;Define a function that accepts 8 real numbers representing the endpoints of two line segments in two-dimensional space. If the line segments do not intersect, return False, or return a tuple representing the x and y coordinates of the intersection point.
+
+    Example:
+    &gt;&gt;&gt; segments_intersect(0, 0, 1, 1, 1, 0, 0, 1)
+    (0.5, 0.5)
+    &quot;&quot;&quot;
+    eps = 1e-9
+
+    def cross(ax, ay, bx, by):
+        return ax * by - ay * bx
+
+    def on_segment(xi, yi, xj, yj, xk, yk):
+        return min(xi, xj) - eps &lt;= xk &lt;= max(xi, xj) + eps and min(yi, yj) - eps &lt;= yk &lt;= max(yi, yj) + eps
+
+    # r = p2 - p1, s = p4 - p3
+    r_x, r_y = x2 - x1, y2 - y1
+    s_x, s_y = x4 - x3, y4 - y3
+    qp_x, qp_y = x3 - x1, y3 - y1
+
+    rxs = cross(r_x, r_y, s_x, s_y)
+    qpxr = cross(qp_x, qp_y, r_x, r_y)
+
+    # Parallel
+    if abs(rxs) &lt; eps:
+        # Colinear
+        if abs(qpxr) &lt; eps:
+            # Check for endpoint overlap
+            for xi, yi in [(x1, y1), (x2, y2)]:
+                if on_segment(x3, y3, x4, y4, xi, yi):
+                    return (xi, yi)
+            for xi, yi in [(x3, y3), (x4, y4)]:
+                if on_segment(x1, y1, x2, y2, xi, yi):
+                    return (xi, yi)
+        return False
+
+    # t = cross((p3 - p1), s) / cross(r, s)
+    # u = cross((p3 - p1), r) / cross(r, s)
+    t = cross(qp_x, qp_y, s_x, s_y) / rxs
+    u = cross(qp_x, qp_y, r_x, r_y) / rxs
+
+    if 0 - eps &lt;= t &lt;= 1 + eps and 0 - eps &lt;= u &lt;= 1 + eps:
+        ix = x1 + t * r_x
+        iy = y1 + t * r_y
+        return (ix, iy)
+
+    return False</pre></details>
+  <details><summary>Our reference (mistralai/mistral-small-3.2-24b-instruct; group of 4 agreeing passing candidates from 3 models)</summary><pre>def segments_intersect(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float) -&gt; bool | tuple[float, float]:
+    def ccw(A, B, C):
+        return (C[1] - A[1]) * (B[0] - A[0]) &gt; (B[1] - A[1]) * (C[0] - A[0])
+
+    A = (x1, y1)
+    B = (x2, y2)
+    C = (x3, y3)
+    D = (x4, y4)
+
+    if ccw(A, C, D) != ccw(B, C, D) and ccw(A, B, C) != ccw(A, B, D):
+        def line_intersection(A, B, C, D):
+            x1, y1 = A
+            x2, y2 = B
+            x3, y3 = C
+            x4, y4 = D
+
+            denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+            if denom == 0:
+                return None
+
+            x = ((x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)) / denom
+            y = ((x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)) / denom
+            return (x, y)
+
+        intersection = line_intersection(A, B, C, D)
+        if intersection is not None:
+            ix, iy = intersection
+            def point_in_segment(P, Q, R):
+                cross_product = (Q[1] - P[1]) * (R[0] - Q[0]) - (Q[0] - P[0]) * (R[1] - Q[1])
+                if abs(cross_product) &gt; 1e-10:
+                    return False
+                dot_product = (R[0] - P[0]) * (Q[0] - P[0]) + (R[1] - P[1]) * (Q[1] - P[1])
+                if dot_product &lt; 0:
+                    return False
+                squared_length = (Q[0] - P[0]) * (Q[0] - P[0]) + (Q[1] - P[1]) * (Q[1] - P[1])
+                if dot_product &gt; squared_length:
+                    return False
+                return True
+
+            if point_in_segment(A, B, (ix, iy)) and point_in_segment(C, D, (ix, iy)):
+                return (ix, iy)
+    return False</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>30-gemma-3-27b-it-4</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>30-llama-3.1-8b-instruct-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-45">
+  <h2>Task 45 <small>Elixir/11 · reviewer B · rows 29–30</small></h2>
+  <h3>Task description</h3><pre>from typing import List, Tuple
+
+def find_indices(nums: List[int], target: int) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;
+    Find two numbers in the list `nums` that add up to the target value `target`
+    and return their indices.
+    The function iterates through the list, keeping track of each number&#x27;s complement
+    (target - nums[i]) and its index. If a number exists in the dictionary, it means its complement
+    was already seen, and we found a pair that adds up to the target.
+
+    Example:
+    &gt;&gt;&gt; find_indices([2, 7, 11, 15], 9)
+    (0, 1)
+    &gt;&gt;&gt; find_indices([3, 2, 4], 6)
+    (1, 2)
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>29</td><td><code>find_indices([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 40)</code></td><td><code>(-1, -1)</code></td><td><code>EXC:ValueError</code></td></tr><tr><td>30</td><td><code>find_indices([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 1)</code></td><td><code>(-1, -1)</code></td><td><code>EXC:ValueError</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List, Tuple
+
+def find_indices(nums: List[int], target: int) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;
+    Find two numbers in the list `nums` that add up to the target value `target`
+    and return their indices.
+    The function iterates through the list, keeping track of each number&#x27;s complement
+    (target - nums[i]) and its index. If a number exists in the dictionary, it means its complement
+    was already seen, and we found a pair that adds up to the target.
+
+    Example:
+    &gt;&gt;&gt; find_indices([2, 7, 11, 15], 9)
+    (0, 1)
+    &gt;&gt;&gt; find_indices([3, 2, 4], 6)
+    (1, 2)
+    &quot;&quot;&quot;
+    complements = {}
+    for i, num in enumerate(nums):
+        if num in complements:
+            return complements[num], i
+        complements[target - num] = i
+    raise ValueError(&quot;No two sum solution&quot;)</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 2 agreeing passing candidates from 2 models)</summary><pre>from typing import List, Tuple
+
+def find_indices(nums: List[int], target: int) -&gt; Tuple[int, int]:
+    seen = {}
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in seen:
+            return seen[complement], i
+        seen[num] = i
+    return (-1, -1)</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>45-gemma-3-27b-it-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>45-llama-3.1-8b-instruct-5</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li></ul></details>
+</section>
+<section id="task-79">
+  <h2>Task 79 <small>Fortran/49 · reviewer B · rows 31–34</small></h2>
+  <h3>Task description</h3><pre>from typing import List, Tuple
+
+def find_missing_and_duplicate_ids(ids: List[int]) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;
+    This function finds the missing (discontinuous) and duplicate ID in a sequence of ticket IDs.
+    It takes a list of IDs as input, and returns both the missing and duplicate ID.
+
+    Arguments:
+    - ids: A list of integers representing the ticket IDs.
+
+    Returns:
+    - missing_id: The ID that is missing in the sequence.
+    - duplicate_id: The ID that appears more than once in the sequence.
+
+    Example:
+    &gt;&gt;&gt; find_missing_and_duplicate_ids([5, 6, 8, 11, 9, 10, 12, 9])
+    (7, 9)
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>31</td><td><code>find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10])</code></td><td><code>(11, 5)</code></td><td><code>EXC:ValueError</code></td></tr><tr><td>32</td><td><code>find_missing_and_duplicate_ids([10, 11, 12, 13, 14, 15, 16, 16, 17, 18, 19, 20])</code></td><td><code>(21, 16)</code></td><td><code>EXC:ValueError</code></td></tr><tr><td>33</td><td><code>find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15, 16, 17, 18, 19, 20])</code></td><td><code>(21, 15)</code></td><td><code>EXC:ValueError</code></td></tr><tr><td>34</td><td><code>find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 23, 24, 25, 26, 27, 28, 29, 30])</code></td><td><code>(31, 23)</code></td><td><code>EXC:ValueError</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List, Tuple
+
+def find_missing_and_duplicate_ids(ids: List[int]) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;
+    This function finds the missing (discontinuous) and duplicate ID in a sequence of ticket IDs.
+    It takes a list of IDs as input, and returns both the missing and duplicate ID.
+
+    Arguments:
+    - ids: A list of integers representing the ticket IDs.
+
+    Returns:
+    - missing_id: The ID that is missing in the sequence.
+    - duplicate_id: The ID that appears more than once in the sequence.
+
+    Example:
+    &gt;&gt;&gt; find_missing_and_duplicate_ids([5, 6, 8, 11, 9, 10, 12, 9])
+    (7, 9)
+    &quot;&quot;&quot;
+    if not ids:
+        raise ValueError(&quot;ids must not be empty&quot;)
+
+    min_id = min(ids)
+    max_id = max(ids)
+
+    expected_len = max_id - min_id + 1
+    if len(ids) != expected_len:
+        raise ValueError(
+            &quot;Input must contain exactly one missing and one duplicate ID in a contiguous range.&quot;
+        )
+
+    seen = set()
+    duplicate_id = None
+
+    for ticket_id in ids:
+        if ticket_id in seen:
+            duplicate_id = ticket_id
+            break
+        seen.add(ticket_id)
+
+    if duplicate_id is None:
+        raise ValueError(&quot;No duplicate ID found.&quot;)
+
+    id_set = set(ids)
+    missing_id = None
+    for ticket_id in range(min_id, max_id + 1):
+        if ticket_id not in id_set:
+            missing_id = ticket_id
+            break
+
+    if missing_id is None:
+        raise ValueError(&quot;No missing ID found.&quot;)
+
+    return missing_id, duplicate_id</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 2 agreeing passing candidates from 2 models)</summary><pre>from typing import List, Tuple
+
+def find_missing_and_duplicate_ids(ids: List[int]) -&gt; Tuple[int, int]:
+    if not ids:
+        return (0, 0)
+
+    seen = set()
+    duplicate_id = 0
+
+    for ticket_id in ids:
+        if ticket_id in seen:
+            duplicate_id = ticket_id
+        else:
+            seen.add(ticket_id)
+
+    missing_id = 0
+    start = min(ids)
+
+    for ticket_id in range(start, start + len(ids)):
+        if ticket_id not in seen:
+            missing_id = ticket_id
+            break
+
+    return (missing_id, duplicate_id)</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>79-gemma-3-27b-it-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>79-mistral-small-3.2-24b-instruct-5</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li></ul></details>
+</section>
+<section id="task-122">
+  <h2>Task 122 <small>Kotlin/35 · reviewer B · rows 35–35</small></h2>
+  <h3>Task description</h3><pre>from datetime import date
+
+def days_between_dates(start_year: int, start_month: int, start_day: int, end_year: int, end_month: int, end_day: int) -&gt; int:
+    &quot;&quot;&quot;
+    Calculates the number of days between two given dates.
+    The dates are provided as year, month, and day.
+    Accounts for leap years in the calculation.
+
+    Example:
+    &gt;&gt;&gt; days_between_dates(2008, 1, 1, 2009, 1, 1)
+    366
+    &gt;&gt;&gt; days_between_dates(2010, 1, 1, 2010, 1, 3)
+    2
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>35</td><td><code>days_between_dates(2000, 1, 1, 1999, 12, 31)</code></td><td><code>1</code></td><td><code>-1</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from datetime import date
+
+def days_between_dates(start_year: int, start_month: int, start_day: int, end_year: int, end_month: int, end_day: int) -&gt; int:
+    &quot;&quot;&quot;
+    Calculates the number of days between two given dates.
+    The dates are provided as year, month, and day.
+    Accounts for leap years in the calculation.
+
+    Example:
+    &gt;&gt;&gt; days_between_dates(2008, 1, 1, 2009, 1, 1)
+    366
+    &gt;&gt;&gt; days_between_dates(2010, 1, 1, 2010, 1, 3)
+    2
+    &quot;&quot;&quot;
+    start = date(start_year, start_month, start_day)
+    end = date(end_year, end_month, end_day)
+    return (end - start).days</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 10 agreeing passing candidates from 4 models)</summary><pre>from datetime import date
+
+def days_between_dates(start_year: int, start_month: int, start_day: int, end_year: int, end_month: int, end_day: int) -&gt; int:
+    start_date = date(start_year, start_month, start_day)
+    end_date = date(end_year, end_month, end_day)
+    return abs((end_date - start_date).days)</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (4)</summary><ul><li><code>122-gemma-3-27b-it-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>122-llama-3.1-8b-instruct-4</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>122-mistral-small-3.2-24b-instruct-0</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>122-mistral-small-3.2-24b-instruct-5</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-151">
+  <h2>Task 151 <small>Python/20 · reviewer B · rows 36–37</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def polynomial_to_string(n: int, coeffs: List[int]) -&gt; str:
+    &quot;&quot;&quot;
+    Converts a list of polynomial coefficients into a formatted string representation.
+
+    The function takes in the highest degree `n` of the polynomial and a list of coefficients `coeffs`,
+    which are ordered from the highest degree term to the constant term. It returns a string that
+    represents the polynomial with the following rules:
+    - Terms with a coefficient of zero are omitted.
+    - The sign of each term is determined (+ for positive, - for negative), with no leading &#x27;+&#x27; for the first term.
+    - The absolute value of the coefficient is shown unless it&#x27;s 1 and the term includes the variable `x`.
+    - The variable part is formatted based on its degree; `x^degree` for degree &gt; 1, `x` for degree 1, and
+      nothing for degree 0 (constant term).
+    - Terms are joined without additional spaces, starting with the highest degree term.
+
+    Args:
+        n (int): The highest degree of the polynomial.
+        coeffs (List[int]): A list of coefficients, starting with the coefficient of the highest degree term.
+
+    Returns:
+        str: The string representation of the polynomial.
+
+    Examples:
+        &gt;&gt;&gt; polynomial_to_string(5, [100, -1, 1, -3, 0, 10])
+        &#x27;100x^5-x^4+x^3-3x^2+10&#x27;
+
+        &gt;&gt;&gt; polynomial_to_string(3, [-50, 0, 0, 1])
+        &#x27;-50x^3+1&#x27;
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>36</td><td><code>polynomial_to_string(2, [0, 0, 0])</code></td><td><code>&#x27;&#x27;</code></td><td><code>&#x27;0&#x27;</code></td></tr><tr><td>37</td><td><code>polynomial_to_string(5, [0, 0, 0, 0, 0, 0])</code></td><td><code>&#x27;&#x27;</code></td><td><code>&#x27;0&#x27;</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def polynomial_to_string(n: int, coeffs: List[int]) -&gt; str:
+    &quot;&quot;&quot;
+    Converts a list of polynomial coefficients into a formatted string representation.
+
+    The function takes in the highest degree `n` of the polynomial and a list of coefficients `coeffs`,
+    which are ordered from the highest degree term to the constant term. It returns a string that
+    represents the polynomial with the following rules:
+    - Terms with a coefficient of zero are omitted.
+    - The sign of each term is determined (+ for positive, - for negative), with no leading &#x27;+&#x27; for the first term.
+    - The absolute value of the coefficient is shown unless it&#x27;s 1 and the term includes the variable `x`.
+    - The variable part is formatted based on its degree; `x^degree` for degree &gt; 1, `x` for degree 1, and
+      nothing for degree 0 (constant term).
+    - Terms are joined without additional spaces, starting with the highest degree term.
+
+    Args:
+        n (int): The highest degree of the polynomial.
+        coeffs (List[int]): A list of coefficients, starting with the coefficient of the highest degree term.
+
+    Returns:
+        str: The string representation of the polynomial.
+
+    Examples:
+        &gt;&gt;&gt; polynomial_to_string(5, [100, -1, 1, -3, 0, 10])
+        &#x27;100x^5-x^4+x^3-3x^2+10&#x27;
+
+        &gt;&gt;&gt; polynomial_to_string(3, [-50, 0, 0, 1])
+        &#x27;-50x^3+1&#x27;
+    &quot;&quot;&quot;
+    terms = []
+    for i, coeff in enumerate(coeffs):
+        degree = n - i
+        if coeff == 0:
+            continue
+        # Determine sign
+        if not terms:
+            sign = &#x27;-&#x27; if coeff &lt; 0 else &#x27;&#x27;
+        else:
+            sign = &#x27;+&#x27; if coeff &gt; 0 else &#x27;-&#x27;
+        abs_coeff = abs(coeff)
+        # Coefficient string
+        if degree == 0:
+            coeff_str = str(abs_coeff)
+        elif abs_coeff == 1:
+            coeff_str = &#x27;&#x27;
+        else:
+            coeff_str = str(abs_coeff)
+        # Variable part
+        if degree &gt; 1:
+            var_part = f&quot;x^{degree}&quot;
+        elif degree == 1:
+            var_part = &quot;x&quot;
+        else:
+            var_part = &quot;&quot;
+        terms.append(f&quot;{sign}{coeff_str}{var_part}&quot;)
+    return &quot;&quot;.join(terms) if terms else &quot;0&quot;</pre></details>
+  <details><summary>Our reference (mistralai/mistral-small-3.2-24b-instruct; group of 4 agreeing passing candidates from 2 models)</summary><pre>from typing import List
+
+def polynomial_to_string(n: int, coeffs: List[int]) -&gt; str:
+    terms = []
+    for i in range(n, -1, -1):
+        coeff = coeffs[n - i]
+        if coeff == 0:
+            continue
+
+        sign = &#x27;+&#x27; if coeff &gt; 0 and terms else &#x27;-&#x27; if coeff &lt; 0 else &#x27;&#x27;
+        abs_coeff = abs(coeff)
+        show_coeff = abs_coeff != 1 or i == 0
+
+        if i == 0:
+            var_part = &#x27;&#x27;
+        elif i == 1:
+            var_part = &#x27;x&#x27;
+        else:
+            var_part = f&#x27;x^{i}&#x27;
+
+        coeff_str = f&#x27;{abs_coeff}&#x27; if show_coeff else &#x27;&#x27;
+        term_str = f&#x27;{sign}{coeff_str}{var_part}&#x27;
+
+        if term_str:
+            terms.append(term_str)
+
+    return &#x27;&#x27;.join(terms)</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (3)</summary><ul><li><code>151-deepseek-v3.2-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>151-gemma-3-27b-it-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>151-gemma-3-27b-it-3</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-209">
+  <h2>Task 209 <small>Swift/12 · reviewer B · rows 38–39</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def most_frequent_target_after_key(nums: List[int], key: int) -&gt; int:
+    &quot;&quot;&quot;
+    Finds the integer &#x27;target&#x27; that most frequently appears immediately after the specified &#x27;key&#x27; in the list &#x27;nums&#x27;.
+
+    &gt;&gt;&gt; most_frequent_target_after_key([1, 2, 1, 2, 3, 1, 2, 3], 1)
+    2 # The number 2 appears twice after 1, more frequently than any other number.
+    &gt;&gt;&gt; most_frequent_target_after_key([1, 1, 1, 2, 2, 2, 1, 3, 3], 1)
+    1 # The number 1 appears once after 1, which is the most frequent.
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>38</td><td><code>most_frequent_target_after_key([], 1)</code></td><td><code>-1</code></td><td><code>EXC:ValueError</code></td></tr><tr><td>39</td><td><code>most_frequent_target_after_key([1], 1)</code></td><td><code>-1</code></td><td><code>EXC:ValueError</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def most_frequent_target_after_key(nums: List[int], key: int) -&gt; int:
+    &quot;&quot;&quot;
+    Finds the integer &#x27;target&#x27; that most frequently appears immediately after the specified &#x27;key&#x27; in the list &#x27;nums&#x27;.
+
+    &gt;&gt;&gt; most_frequent_target_after_key([1, 2, 1, 2, 3, 1, 2, 3], 1)
+    2 # The number 2 appears twice after 1, more frequently than any other number.
+    &gt;&gt;&gt; most_frequent_target_after_key([1, 1, 1, 2, 2, 2, 1, 3, 3], 1)
+    1 # The number 1 appears once after 1, which is the most frequent.
+    &quot;&quot;&quot;
+    from collections import Counter
+
+    counts = Counter()
+    for i in range(len(nums) - 1):
+        if nums[i] == key:
+            counts[nums[i + 1]] += 1
+
+    # Return the number with the highest count (ties broken arbitrarily)
+    return max(counts.items(), key=lambda x: x[1])[0]</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 7 agreeing passing candidates from 3 models)</summary><pre>from typing import List
+
+def most_frequent_target_after_key(nums: List[int], key: int) -&gt; int:
+    counts = {}
+
+    for i in range(len(nums) - 1):
+        if nums[i] == key:
+            target = nums[i + 1]
+            counts[target] = counts.get(target, 0) + 1
+
+    if not counts:
+        return -1
+
+    return max(counts, key=counts.get)</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>209-llama-3.1-8b-instruct-1</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>209-mistral-small-3.2-24b-instruct-3</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li></ul></details>
+</section>
+<section id="task-226">
+  <h2>Task 226 <small>Visual Basic/37 · reviewer B · rows 40–41</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def move_zeros_to_end(nums: List[int]) -&gt; List[int]:
+    &quot;&quot;&quot;Function to move all zeros in the list to the end
+
+    Examples:
+    &gt;&gt;&gt; nums = [3, 0, 1]
+    &gt;&gt;&gt; move_zeros_to_end(nums)
+    [1, 3, 0]
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>40</td><td><code>move_zeros_to_end([-1, 0, -2, 0, -3, 0, -4, 0, -5])</code></td><td><code>[-1, -2, -3, -4, -5, 0, 0, 0, 0]</code></td><td><code>[-5, -4, -3, -2, -1, 0, 0, 0, 0]</code></td></tr><tr><td>41</td><td><code>move_zeros_to_end([5, 4, 3, 2, 1, 0])</code></td><td><code>[5, 4, 3, 2, 1, 0]</code></td><td><code>[1, 2, 3, 4, 5, 0]</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def move_zeros_to_end(nums: List[int]) -&gt; List[int]:
+    &quot;&quot;&quot;Function to move all zeros in the list to the end
+
+    Examples:
+    &gt;&gt;&gt; nums = [3, 0, 1]
+    &gt;&gt;&gt; move_zeros_to_end(nums)
+    [1, 3, 0]
+    &quot;&quot;&quot;
+    non_zero = [x for x in nums if x != 0]
+    non_zero.sort()
+    zeros_count = len(nums) - len(non_zero)
+    return non_zero + [0] * zeros_count</pre></details>
+  <details><summary>Our reference (mistralai/mistral-small-3.2-24b-instruct; group of 18 agreeing passing candidates from 3 models)</summary><pre>from typing import List
+
+def move_zeros_to_end(nums: List[int]) -&gt; List[int]:
+    non_zero = [num for num in nums if num != 0]
+    zero = [0] * (len(nums) - len(non_zero))
+    return non_zero + zero</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (3)</summary><ul><li><code>226-deepseek-v3.2-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>226-llama-3.1-8b-instruct-4</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>226-mistral-small-3.2-24b-instruct-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-21">
+  <h2>Task 21 <small>CoffeeScript/7 · reviewer C · rows 42–42</small></h2>
+  <h3>Task description</h3><pre>def find_added_letter(s: str, t: str) -&gt; str:
+    &quot;&quot;&quot;Given two strings s and t, where t is formed by randomly shuffling the characters in s and adding one extra letter at a random position.
+    Find the letter that was added in t.
+
+    Args:
+        s: The original string.
+        t: The shuffled string with one extra letter.
+
+    Returns:
+        The letter that was added in t.
+
+    Examples:
+        &gt;&gt;&gt; find_added_letter(&quot;abcd&quot;, &quot;abcde&quot;)
+        &#x27;e&#x27;
+        &gt;&gt;&gt; find_added_letter(&quot;&quot;, &quot;y&quot;)
+        &#x27;y&#x27;
+
+    Constraints:
+        0 &lt;= len(s) &lt;= 1000
+        len(t) == len(s) + 1
+        s and t contain only lowercase letters.
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>42</td><td><code>find_added_letter(&#x27;world&#x27;, &#x27;wrold&#x27;)</code></td><td><code>None</code></td><td><code>&#x27;\x00&#x27;</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>def find_added_letter(s: str, t: str) -&gt; str:
+    &quot;&quot;&quot;Given two strings s and t, where t is formed by randomly shuffling the characters in s and adding one extra letter at a random position.
+    Find the letter that was added in t.
+
+    Args:
+        s: The original string.
+        t: The shuffled string with one extra letter.
+
+    Returns:
+        The letter that was added in t.
+
+    Examples:
+        &gt;&gt;&gt; find_added_letter(&quot;abcd&quot;, &quot;abcde&quot;)
+        &#x27;e&#x27;
+        &gt;&gt;&gt; find_added_letter(&quot;&quot;, &quot;y&quot;)
+        &#x27;y&#x27;
+
+    Constraints:
+        0 &lt;= len(s) &lt;= 1000
+        len(t) == len(s) + 1
+        s and t contain only lowercase letters.
+    &quot;&quot;&quot;
+    res = 0
+    for c in s:
+        res ^= ord(c)
+    for c in t:
+        res ^= ord(c)
+    return chr(res)</pre></details>
+  <details><summary>Our reference (google/gemma-3-27b-it; group of 8 agreeing passing candidates from 2 models)</summary><pre>def find_added_letter(s: str, t: str) -&gt; str:
+    s_counts = {}
+    t_counts = {}
+
+    for char in s:
+        s_counts[char] = s_counts.get(char, 0) + 1
+
+    for char in t:
+        t_counts[char] = t_counts.get(char, 0) + 1
+
+    for char, count in t_counts.items():
+        if char not in s_counts or t_counts[char] &gt; s_counts[char]:
+            return char</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (3)</summary><ul><li><code>21-deepseek-v3.2-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>21-gemma-3-27b-it-2</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>21-llama-3.1-8b-instruct-3</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-68">
+  <h2>Task 68 <small>F#/34 · reviewer C · rows 43–43</small></h2>
+  <h3>Task description</h3><pre>def final_position(commands: str, time: int) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;
+    Calculates the final position of a robot after executing a given command string for a specified duration.
+    The command string consists of characters &#x27;E&#x27;, &#x27;S&#x27;, &#x27;W&#x27;, &#x27;N&#x27;, representing movements east, south, west, and north, respectively.
+    The robot repeats the command string from the beginning if it reaches the end before the time is up.
+
+    Examples:
+    &gt;&gt;&gt; final_position(&quot;ENWS&quot;, 5)
+    (1, 0)
+    (Moves: E -&gt; N -&gt; W -&gt; S -&gt; E)
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>43</td><td><code>final_position(&#x27;&#x27;, 0)</code></td><td><code>(0, 0)</code></td><td><code>EXC:ZeroDivisionError</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>def final_position(commands: str, time: int) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;
+    Calculates the final position of a robot after executing a given command string for a specified duration.
+    The command string consists of characters &#x27;E&#x27;, &#x27;S&#x27;, &#x27;W&#x27;, &#x27;N&#x27;, representing movements east, south, west, and north, respectively.
+    The robot repeats the command string from the beginning if it reaches the end before the time is up.
+
+    Examples:
+    &gt;&gt;&gt; final_position(&quot;ENWS&quot;, 5)
+    (1, 0)
+    (Moves: E -&gt; N -&gt; W -&gt; S -&gt; E)
+    &quot;&quot;&quot;
+    # direction vectors
+    moves = {&#x27;E&#x27;: (1, 0), &#x27;W&#x27;: (-1, 0), &#x27;N&#x27;: (0, 1), &#x27;S&#x27;: (0, -1)}
+    n = len(commands)
+    # net movement per full cycle
+    cycle_dx, cycle_dy = 0, 0
+    for c in commands:
+        dx, dy = moves[c]
+        cycle_dx += dx
+        cycle_dy += dy
+    # number of full cycles and remainder steps
+    full_cycles = time // n
+    rem = time % n
+    # accumulate full cycles
+    x = cycle_dx * full_cycles
+    y = cycle_dy * full_cycles
+    # process remainder
+    for i in range(rem):
+        dx, dy = moves[commands[i]]
+        x += dx
+        y += dy
+    return (x, y)</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 14 agreeing passing candidates from 4 models)</summary><pre>def final_position(commands: str, time: int) -&gt; tuple[int, int]:
+    if time &lt;= 0 or not commands:
+        return (0, 0)
+
+    moves = {
+        &quot;E&quot;: (1, 0),
+        &quot;W&quot;: (-1, 0),
+        &quot;N&quot;: (0, 1),
+        &quot;S&quot;: (0, -1),
+    }
+
+    n = len(commands)
+    full_cycles = time // n
+    remaining = time % n
+
+    cycle_x = 0
+    cycle_y = 0
+
+    for command in commands:
+        dx, dy = moves.get(command, (0, 0))
+        cycle_x += dx
+        cycle_y += dy
+
+    x = full_cycles * cycle_x
+    y = full_cycles * cycle_y
+
+    for command in commands[:remaining]:
+        dx, dy = moves.get(command, (0, 0))
+        x += dx
+        y += dy
+
+    return (x, y)</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>68-gemma-3-27b-it-2</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>68-mistral-small-3.2-24b-instruct-0</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-71">
+  <h2>Task 71 <small>F#/39 · reviewer C · rows 44–45</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def maximum_minimum_distance(stalls: List[int], cows: int) -&gt; int:
+    &quot;&quot;&quot;
+    Determines the largest minimum distance between any two cows in a given set of stalls.
+
+    Parameters:
+    stalls - A list of integers representing the coordinates of the stalls.
+    cows - An integer representing the number of cows to be placed in the stalls.
+
+    The function finds the largest minimum distance that can be maintained between any two cows,
+    given the constraints of the stall positions.
+
+    Example:
+    &gt;&gt;&gt; maximum_minimum_distance([1, 2, 4, 8, 9], 3)
+    3
+    &gt;&gt;&gt; maximum_minimum_distance([1, 3, 5, 7, 9, 11], 4)
+    2
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>44</td><td><code>maximum_minimum_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 1)</code></td><td><code>19</code></td><td><code>0</code></td></tr><tr><td>45</td><td><code>maximum_minimum_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 0)</code></td><td><code>19</code></td><td><code>0</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def maximum_minimum_distance(stalls: List[int], cows: int) -&gt; int:
+    &quot;&quot;&quot;
+    Determines the largest minimum distance between any two cows in a given set of stalls.
+
+    Parameters:
+    stalls - A list of integers representing the coordinates of the stalls.
+    cows - An integer representing the number of cows to be placed in the stalls.
+
+    The function finds the largest minimum distance that can be maintained between any two cows,
+    given the constraints of the stall positions.
+
+    Example:
+    &gt;&gt;&gt; maximum_minimum_distance([1, 2, 4, 8, 9], 3)
+    3
+    &gt;&gt;&gt; maximum_minimum_distance([1, 3, 5, 7, 9, 11], 4)
+    2
+    &quot;&quot;&quot;
+    stalls.sort()
+
+    def can_place(distance: int) -&gt; bool:
+        count = 1
+        last_position = stalls[0]
+        for pos in stalls[1:]:
+            if pos - last_position &gt;= distance:
+                count += 1
+                last_position = pos
+                if count == cows:
+                    return True
+        return False
+
+    low, high = 0, stalls[-1] - stalls[0]
+    best = 0
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if can_place(mid):
+            best = mid
+            low = mid + 1
+        else:
+            high = mid - 1
+    return best</pre></details>
+  <details><summary>Our reference (mistralai/mistral-small-3.2-24b-instruct; group of 12 agreeing passing candidates from 2 models)</summary><pre>from typing import List
+
+def maximum_minimum_distance(stalls: List[int], cows: int) -&gt; int:
+    stalls.sort()
+    n = len(stalls)
+
+    def is_possible(min_distance: int) -&gt; bool:
+        count = 1
+        last_position = stalls[0]
+        for i in range(1, n):
+            if stalls[i] - last_position &gt;= min_distance:
+                count += 1
+                last_position = stalls[i]
+                if count == cows:
+                    return True
+        return count &gt;= cows
+
+    left, right = 0, stalls[-1] - stalls[0]
+    result = 0
+    while left &lt;= right:
+        mid = (left + right) // 2
+        if is_possible(mid):
+            result = mid
+            left = mid + 1
+        else:
+            right = mid - 1
+    return result</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (3)</summary><ul><li><code>71-deepseek-v3.2-0</code>: now <b>incorrect</b> (passes_tests_but_differs), would be <b>correct</b></li><li><code>71-gemma-3-27b-it-2</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>71-mistral-small-3.2-24b-instruct-2</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-139">
+  <h2>Task 139 <small>Perl/24 · reviewer C · rows 46–46</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def remaining_trees(road_length: int, regions: List[List[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    Given the length of a road and a list of regions where trees need to be removed, 
+    this function calculates the number of trees remaining on the road after the removal.
+    Each region is represented by a pair of integers indicating the start and end points.
+    The road is represented as a number line with trees at every integer point.
+    The function returns the number of trees remaining after the removal.
+    &gt;&gt;&gt; remaining_trees(1000, [[200, 300], [400, 500], [600, 700]])
+    698
+    &gt;&gt;&gt; remaining_trees(500, [[100, 200], [300, 400]])
+    299
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>46</td><td><code>remaining_trees(100, [[0, 100], [100, 200]])</code></td><td><code>0</code></td><td><code>-100</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def remaining_trees(road_length: int, regions: List[List[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    Given the length of a road and a list of regions where trees need to be removed, 
+    this function calculates the number of trees remaining on the road after the removal.
+    Each region is represented by a pair of integers indicating the start and end points.
+    The road is represented as a number line with trees at every integer point.
+    The function returns the number of trees remaining after the removal.
+    &gt;&gt;&gt; remaining_trees(1000, [[200, 300], [400, 500], [600, 700]])
+    698
+    &gt;&gt;&gt; remaining_trees(500, [[100, 200], [300, 400]])
+    299
+    &quot;&quot;&quot;
+    if not regions:
+        # No regions to remove, all trees remain (0 to road_length inclusive)
+        return road_length + 1
+
+    # Sort regions by start point
+    regions_sorted = sorted(regions, key=lambda x: x[0])
+
+    # Merge overlapping regions
+    merged = []
+    current_start, current_end = regions_sorted[0]
+    for start, end in regions_sorted[1:]:
+        if start &lt;= current_end + 1:
+            # Overlaps or is adjacent; extend the current region if needed
+            current_end = max(current_end, end)
+        else:
+            # No overlap; save the previous region and start a new one
+            merged.append((current_start, current_end))
+            current_start, current_end = start, end
+    merged.append((current_start, current_end))
+
+    # Calculate the total number of removed trees
+    removed = 0
+    for start, end in merged:
+        # Inclusive range
+        removed += (end - start + 1)
+
+    # Total trees is from 0 to road_length inclusive
+    total_trees = road_length + 1
+    return total_trees - removed</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 3 agreeing passing candidates from 3 models)</summary><pre>from typing import List
+
+def remaining_trees(road_length: int, regions: List[List[int]]) -&gt; int:
+    if road_length &lt; 0:
+        return 0
+
+    total_trees = road_length + 1
+    intervals = []
+
+    for start, end in regions:
+        if start &gt; end:
+            start, end = end, start
+
+        start = max(0, start)
+        end = min(road_length, end)
+
+        if start &lt;= end:
+            intervals.append((start, end))
+
+    if not intervals:
+        return total_trees
+
+    intervals.sort()
+
+    removed = 0
+    current_start, current_end = intervals[0]
+
+    for start, end in intervals[1:]:
+        if start &lt;= current_end + 1:
+            current_end = max(current_end, end)
+        else:
+            removed += current_end - current_start + 1
+            current_start, current_end = start, end
+
+    removed += current_end - current_start + 1
+
+    return total_trees - removed</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>139-llama-3.1-8b-instruct-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>139-mistral-small-3.2-24b-instruct-0</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-159">
+  <h2>Task 159 <small>R/16 · reviewer C · rows 47–48</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def maximize_shortest_hop(L: int, N: int, M: int, distances: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    This function `maximize_shortest_hop` is designed to determine the maximum possible minimum distance for a series of hops across a river, given a set of stones and the option to remove some of them. The river has stones placed at various distances from the start, and the goal is to ensure that the smallest hop distance between any two stones (including start and end) is as large as possible after removing up to M stones.
+
+    Args:
+        L: The total length of the river (an integer).
+        N: The number of stones in the river (an integer).
+        M: The maximum number of stones that can be removed (an integer).
+        distances: A list of integers representing the distances of each stone from the start.
+
+    Returns:
+        An integer representing the longest possible minimum distance between any two stones after removing up to M stones.
+
+    Examples:
+        &gt;&gt;&gt; maximize_shortest_hop(25, 5, 2, [2, 11, 14, 17, 21])
+        4
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>47</td><td><code>maximize_shortest_hop(30, 6, 2, [5, 10, 15, 20, 25, 30])</code></td><td><code>5</code></td><td><code>0</code></td></tr><tr><td>48</td><td><code>maximize_shortest_hop(10, 5, 2, [1, 3, 5, 7, 9])</code></td><td><code>2</code></td><td><code>1</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def maximize_shortest_hop(L: int, N: int, M: int, distances: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    This function `maximize_shortest_hop` is designed to determine the maximum possible minimum distance for a series of hops across a river, given a set of stones and the option to remove some of them. The river has stones placed at various distances from the start, and the goal is to ensure that the smallest hop distance between any two stones (including start and end) is as large as possible after removing up to M stones.
+
+    Args:
+        L: The total length of the river (an integer).
+        N: The number of stones in the river (an integer).
+        M: The maximum number of stones that can be removed (an integer).
+        distances: A list of integers representing the distances of each stone from the start.
+
+    Returns:
+        An integer representing the longest possible minimum distance between any two stones after removing up to M stones.
+
+    Examples:
+        &gt;&gt;&gt; maximize_shortest_hop(25, 5, 2, [2, 11, 14, 17, 21])
+        4
+    &quot;&quot;&quot;
+    # Sort stones and include the river end as a &quot;stone&quot;
+    stones = sorted(distances) + [L]
+
+    def can(min_dist: int) -&gt; bool:
+        removed = 0
+        prev = 0
+        for i, stone in enumerate(stones):
+            if stone - prev &lt; min_dist:
+                # cannot remove the end stone
+                if i == len(stones) - 1:
+                    return False
+                removed += 1
+                if removed &gt; M:
+                    return False
+            else:
+                prev = stone
+        return True
+
+    lo, hi = 1, L
+    answer = 0
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if can(mid):
+            answer = mid
+            lo = mid + 1
+        else:
+            hi = mid - 1
+
+    return answer</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 2 agreeing passing candidates from 2 models)</summary><pre>from typing import List
+
+def maximize_shortest_hop(L: int, N: int, M: int, distances: List[int]) -&gt; int:
+    stones = sorted(distances)
+    n = len(stones)
+
+    if M &gt;= n:
+        return L
+
+    need = n - M
+    if need &lt;= 0:
+        return L
+
+    def feasible(min_gap: int) -&gt; bool:
+        if min_gap == 0:
+            return True
+        if min_gap &gt; L:
+            return False
+
+        last = 0
+        kept = 0
+        max_kept_position = L - min_gap
+
+        for stone in stones:
+            if stone &gt; max_kept_position:
+                break
+            if stone - last &gt;= min_gap:
+                last = stone
+                kept += 1
+                if kept &gt;= need:
+                    return True
+
+        return False
+
+    low, high = 0, L
+    while low &lt; high:
+        mid = (low + high + 1) // 2
+        if feasible(mid):
+            low = mid
+        else:
+            high = mid - 1
+
+    return low</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (1)</summary><ul><li><code>159-mistral-small-3.2-24b-instruct-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-194">
+  <h2>Task 194 <small>Scheme/6 · reviewer C · rows 49–53</small></h2>
+  <h3>Task description</h3><pre>def length_of_last_word(s: str) -&gt; int:
+    &quot;&quot;&quot;
+    Returns the length of the last word in a string &#x27;s&#x27;.
+    A word is defined as a maximum substring consisting only of letters and not containing any space characters.
+    Examples:
+    &gt;&gt;&gt; length_of_last_word(&quot;Hello World&quot;)
+    5
+    &gt;&gt;&gt; length_of_last_word(&quot; fly me to the moon &quot;)
+    4
+    &gt;&gt;&gt; length_of_last_word(&quot;luffy is still joyboy&quot;)
+    6
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>49</td><td><code>length_of_last_word(&#x27;a1b2c3&#x27;)</code></td><td><code>6</code></td><td><code>3</code></td></tr><tr><td>50</td><td><code>length_of_last_word(&#x27;hello world!&#x27;)</code></td><td><code>6</code></td><td><code>5</code></td></tr><tr><td>51</td><td><code>length_of_last_word(&#x27;hello-world&#x27;)</code></td><td><code>11</code></td><td><code>10</code></td></tr><tr><td>52</td><td><code>length_of_last_word(&#x27;hello123&#x27;)</code></td><td><code>8</code></td><td><code>5</code></td></tr><tr><td>53</td><td><code>length_of_last_word(&#x27;hello world 123&#x27;)</code></td><td><code>3</code></td><td><code>0</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>def length_of_last_word(s: str) -&gt; int:
+    &quot;&quot;&quot;
+    Returns the length of the last word in a string &#x27;s&#x27;.
+    A word is defined as a maximum substring consisting only of letters and not containing any space characters.
+    Examples:
+    &gt;&gt;&gt; length_of_last_word(&quot;Hello World&quot;)
+    5
+    &gt;&gt;&gt; length_of_last_word(&quot; fly me to the moon &quot;)
+    4
+    &gt;&gt;&gt; length_of_last_word(&quot;luffy is still joyboy&quot;)
+    6
+    &quot;&quot;&quot;
+    # Remove trailing spaces
+    s = s.rstrip()
+    # If the string is empty after stripping, no words exist
+    if not s:
+        return 0
+    # Find the start index of the last word
+    last_space = s.rfind(&#x27; &#x27;)
+    last_word = s[last_space + 1:] if last_space != -1 else s
+    # Count only alphabetic characters in the last word
+    count = 0
+    for ch in last_word:
+        if ch.isalpha():
+            count += 1
+    return count</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 16 agreeing passing candidates from 4 models)</summary><pre>def length_of_last_word(s: str) -&gt; int:
+    i = len(s) - 1
+
+    while i &gt;= 0 and s[i] == &quot; &quot;:
+        i -= 1
+
+    length = 0
+    while i &gt;= 0 and s[i] != &quot; &quot;:
+        length += 1
+        i -= 1
+
+    return length</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (2)</summary><ul><li><code>194-gemma-3-27b-it-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li><li><code>194-mistral-small-3.2-24b-instruct-1</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-216">
+  <h2>Task 216 <small>Tcl/21 · reviewer C · rows 54–55</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def find_max_population_year(logs: List[List[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    This function finds the earliest year with the highest population.
+    Each element in &#x27;logs&#x27; is a two-element list [birth, death] representing
+    the birth and death years of a person.
+    A person is counted in the population for each year from their birth year
+    up to the year before their death.
+    &gt;&gt;&gt; find_max_population_year([[1900, 1950], [1940, 2000], [1950, 2000]])
+    1940
+    &gt;&gt;&gt; find_max_population_year([[2000, 2010], [1975, 2005], [1975, 2003]])
+    2000
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>54</td><td><code>find_max_population_year([])</code></td><td><code>0</code></td><td><code>None</code></td></tr><tr><td>55</td><td><code>find_max_population_year([[1900, 1900]])</code></td><td><code>1900</code></td><td><code>None</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def find_max_population_year(logs: List[List[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    This function finds the earliest year with the highest population.
+    Each element in &#x27;logs&#x27; is a two-element list [birth, death] representing
+    the birth and death years of a person.
+    A person is counted in the population for each year from their birth year
+    up to the year before their death.
+    &gt;&gt;&gt; find_max_population_year([[1900, 1950], [1940, 2000], [1950, 2000]])
+    1940
+    &gt;&gt;&gt; find_max_population_year([[2000, 2010], [1975, 2005], [1975, 2003]])
+    2000
+    &quot;&quot;&quot;
+    # Use a line sweep: increment at birth, decrement at death
+    year_changes = {}
+    for birth, death in logs:
+        year_changes[birth] = year_changes.get(birth, 0) + 1
+        year_changes[death] = year_changes.get(death, 0) - 1
+
+    max_population = 0
+    current_population = 0
+    result_year = None
+
+    for year in sorted(year_changes):
+        current_population += year_changes[year]
+        if current_population &gt; max_population:
+            max_population = current_population
+            result_year = year
+
+    return result_year</pre></details>
+  <details><summary>Our reference (deepseek/deepseek-v3.2; group of 3 agreeing passing candidates from 2 models)</summary><pre>from typing import List
+
+def find_max_population_year(logs: List[List[int]]) -&gt; int:
+    events = {}
+
+    for birth, death in logs:
+        events[birth] = events.get(birth, 0) + 1
+        events[death] = events.get(death, 0) - 1
+
+    current_population = 0
+    max_population = -1
+    earliest_year = 0
+
+    for year in sorted(events):
+        current_population += events[year]
+        if current_population &gt; max_population:
+            max_population = current_population
+            earliest_year = year
+
+    return earliest_year</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (1)</summary><ul><li><code>216-mistral-small-3.2-24b-instruct-3</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+<section id="task-223">
+  <h2>Task 223 <small>Visual Basic/9 · reviewer C · rows 56–61</small></h2>
+  <h3>Task description</h3><pre>from typing import List
+
+def next_greater_element(nums1: List[int], nums2: List[int]) -&gt; List[int]:
+    &quot;&quot;&quot;This function finds the next greater element for each element in nums1 from nums2.
+    For each element x in nums1, the next greater element is the first element greater than x
+    to the right of x in nums2. If no such element exists, the answer is -1.
+
+    Examples:
+    &gt;&gt;&gt; next_greater_element([4,1,2], [1,3,4,2])
+    [-1, 3, -1]
+    &gt;&gt;&gt; next_greater_element([2,4], [1,2,3,4])
+    [3, -1]
+    &quot;&quot;&quot;</pre>
+  <h3>Inputs where they disagree</h3>
+  <table><tr><th>Row</th><th>Input</th><th>Our reference returns</th><th>Canonical returns</th></tr><tr><td>56</td><td><code>next_greater_element([1, 1, 1], [1, 2, 1, 3, 1, 4])</code></td><td><code>[2, 2, 2]</code></td><td><code>[4, 4, 4]</code></td></tr><tr><td>57</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 1])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[-1, 3, 4, 5, -1]</code></td></tr><tr><td>58</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 2])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[2, -1, 4, 5, -1]</code></td></tr><tr><td>59</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 3])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[2, 3, -1, 5, -1]</code></td></tr><tr><td>60</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 4])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[2, 3, 4, -1, -1]</code></td></tr><tr><td>61</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])</code></td><td><code>[2, 3, 4, 5, 6]</code></td><td><code>[-1, -1, -1, -1, -1]</code></td></tr></table>
+  <details><summary>Canonical solution (professor)</summary><pre>from typing import List
+
+def next_greater_element(nums1: List[int], nums2: List[int]) -&gt; List[int]:
+    &quot;&quot;&quot;This function finds the next greater element for each element in nums1 from nums2.
+    For each element x in nums1, the next greater element is the first element greater than x
+    to the right of x in nums2. If no such element exists, the answer is -1.
+
+    Examples:
+    &gt;&gt;&gt; next_greater_element([4,1,2], [1,3,4,2])
+    [-1, 3, -1]
+    &gt;&gt;&gt; next_greater_element([2,4], [1,2,3,4])
+    [3, -1]
+    &quot;&quot;&quot;
+    next_greater = {}
+    stack = []
+    for num in nums2:
+        while stack and stack[-1] &lt; num:
+            prev = stack.pop()
+            next_greater[prev] = num
+        stack.append(num)
+    for remaining in stack:
+        next_greater[remaining] = -1
+    return [next_greater.get(x, -1) for x in nums1]</pre></details>
+  <details><summary>Our reference (mistralai/mistral-small-3.2-24b-instruct; group of 12 agreeing passing candidates from 2 models)</summary><pre>from typing import List
+
+def next_greater_element(nums1: List[int], nums2: List[int]) -&gt; List[int]:
+    result = []
+    for num in nums1:
+        found = False
+        for i in range(nums2.index(num) + 1, len(nums2)):
+            if nums2[i] &gt; num:
+                result.append(nums2[i])
+                found = True
+                break
+        if not found:
+            result.append(-1)
+    return result</pre></details>
+  <details><summary>Sample labels that change if the canonical output is right (1)</summary><ul><li><code>223-mistral-small-3.2-24b-instruct-5</code>: now <b>correct</b> (passes_tests_and_matches_reference), would be <b>incorrect</b></li></ul></details>
+</section>
+</body></html>
