@@ -1,0 +1,13 @@
+Testing 4327 candidates with 8 workers ...
+wrote outputs/candidates_tested.jsonl
+
+model                                          pass  fail  error  timeout
+deepseek/deepseek-v3.2                          218    17      6        0
+google/gemma-3-27b-it                           934   401     26        1
+meta-llama/llama-3.1-8b-instruct                442   771    136       13
+mistralai/mistral-small-3.2-24b-instruct        832   479     49        2
+
+tasks tried: 227
+  with at least one passing candidate:     216
+  with at least one non-passing candidate: 202
+  with both:                               191

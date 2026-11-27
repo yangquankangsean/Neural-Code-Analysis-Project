@@ -1,0 +1,25 @@
+Labels from labelled.jsonl
+Sample: 40 (20 correct, 20 incorrect) from 40 tasks; generators: {'deepseek/deepseek-v3.2': 10, 'google/gemma-3-27b-it': 10, 'meta-llama/llama-3.1-8b-instruct': 10, 'mistralai/mistral-small-3.2-24b-instruct': 10}
+240 calls. Estimated cost if reasoning is really off: qwen $0.008, gpt $0.024. Hard cap: $0.50 OpenRouter, $0.50 OpenAI.
+  40/240 done
+  80/240 done
+  120/240 done
+  160/240 done
+  200/240 done
+  240/240 done
+
+Saved 240 verdicts to outputs/judge_pilot.jsonl
+
+judge prompt       n acc corr  acc inc balanced unparsed cut off  avg in avg out     cost
+-----------------------------------------------------------------------------------------
+qwen  zero_shot   40      35%      85%      60%        0       0     474       8 $ 0.0029
+qwen  cot         40      83%      75%      79%        2       2     527    1203 $ 0.0140
+qwen  reference   40      78%      84%      81%        3       3     783    1030 $ 0.0140
+gpt   zero_shot   40      65%      90%      78%        0       0     439       9 $ 0.0019
+gpt   cot         40      69%      70%      69%        4       0     490     192 $ 0.0058
+gpt   reference   40      61%      90%      76%        2       0     730     130 $ 0.0055
+
+qwen: $0.00026 per verdict -> full run of 9,000 verdicts ~ $2.31; hosts: ['DeepInfra']
+gpt: $0.00011 per verdict -> full run of 9,000 verdicts ~ $0.99 (about half with the OpenAI Batch API); hosts: ['openai']
+Total spent in this pilot: OpenRouter $0.0356, OpenAI $0.0154
+WARNING: some answers were cut off (finish = length). Likely hidden reasoning: check before the full run.

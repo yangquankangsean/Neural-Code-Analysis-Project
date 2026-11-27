@@ -1,0 +1,104 @@
+136 solutions already saved ($0.0833 spent). 1467 calls to make. Will stop at $2.00.
+  50/1467 done, total spent $0.0872
+  100/1467 done, total spent $0.0999
+  150/1467 done, total spent $0.1578
+  200/1467 done, total spent $0.1997
+  250/1467 done, total spent $0.2742
+  300/1467 done, total spent $0.2825
+  350/1467 done, total spent $0.2939
+  400/1467 done, total spent $0.3160
+  450/1467 done, total spent $0.3240
+  500/1467 done, total spent $0.3330
+  550/1467 done, total spent $0.3928
+  600/1467 done, total spent $0.4372
+  650/1467 done, total spent $0.4466
+  700/1467 done, total spent $0.4853
+  750/1467 done, total spent $0.5073
+  800/1467 done, total spent $0.5254
+  850/1467 done, total spent $0.5353
+  900/1467 done, total spent $0.5705
+  950/1467 done, total spent $0.5917
+  1000/1467 done, total spent $0.6277
+  1050/1467 done, total spent $0.6523
+  1100/1467 done, total spent $0.6954
+  1150/1467 done, total spent $0.7220
+  1200/1467 done, total spent $0.7534
+  1250/1467 done, total spent $0.7808
+  1300/1467 done, total spent $0.8021
+  1350/1467 done, total spent $0.8082
+  1400/1467 done, total spent $0.8152
+  1450/1467 done, total spent $0.8254
+
+New solutions saved: 1466  |  cost of this run: $0.8238  |  total spent on generation: $0.9071
+Average cost per call: $0.00056  ->  a full run (1589 calls) would cost about $0.89
+
+1 failed calls for mistralai/mistral-small-3.2-24b-instruct (they will be retried next run). First one:
+  task 70: TypeError: 'NoneType' object is not subscriptable
+
+Answers with no usable code (check raw_response): {'mistralai/mistral-small-3.2-24b-instruct': 2, 'deepseek/deepseek-v3.2': 3}
+1602 solutions already saved ($0.9071 spent). 1 calls to make. Will stop at $2.00.
+
+New solutions saved: 1  |  cost of this run: $0.0001  |  total spent on generation: $0.9072
+Average cost per call: $0.00007  ->  a full run (1589 calls) would cost about $0.12
+
+Answers with no usable code (check raw_response): {'mistralai/mistral-small-3.2-24b-instruct': 2, 'deepseek/deepseek-v3.2': 3}
+1603 solutions already saved ($0.9072 spent). 2724 calls to make. Will stop at $2.00.
+  50/2724 done, total spent $0.9097
+  100/2724 done, total spent $0.9126
+  150/2724 done, total spent $0.9150
+  200/2724 done, total spent $0.9176
+  250/2724 done, total spent $0.9208
+  300/2724 done, total spent $0.9236
+  350/2724 done, total spent $0.9261
+  400/2724 done, total spent $0.9286
+  450/2724 done, total spent $0.9319
+  500/2724 done, total spent $0.9368
+  550/2724 done, total spent $0.9409
+  600/2724 done, total spent $0.9435
+  650/2724 done, total spent $0.9463
+  700/2724 done, total spent $0.9486
+  750/2724 done, total spent $0.9507
+  800/2724 done, total spent $0.9529
+  850/2724 done, total spent $0.9557
+  900/2724 done, total spent $0.9582
+  950/2724 done, total spent $0.9607
+  1000/2724 done, total spent $0.9632
+  1050/2724 done, total spent $0.9657
+  1100/2724 done, total spent $0.9688
+  1150/2724 done, total spent $0.9713
+  1200/2724 done, total spent $0.9738
+  1250/2724 done, total spent $0.9764
+  1300/2724 done, total spent $0.9785
+  1350/2724 done, total spent $0.9822
+  1400/2724 done, total spent $0.9855
+  1450/2724 done, total spent $0.9887
+  1500/2724 done, total spent $0.9912
+  1550/2724 done, total spent $0.9947
+  1600/2724 done, total spent $0.9976
+  1650/2724 done, total spent $1.0003
+  1700/2724 done, total spent $1.0034
+  1750/2724 done, total spent $1.0063
+  1800/2724 done, total spent $1.0094
+  1850/2724 done, total spent $1.0141
+  1900/2724 done, total spent $1.0174
+  1950/2724 done, total spent $1.0205
+  2000/2724 done, total spent $1.0235
+  2050/2724 done, total spent $1.0264
+  2100/2724 done, total spent $1.0292
+  2150/2724 done, total spent $1.0323
+  2200/2724 done, total spent $1.0357
+  2250/2724 done, total spent $1.0387
+  2300/2724 done, total spent $1.0427
+  2350/2724 done, total spent $1.0456
+  2400/2724 done, total spent $1.0487
+  2450/2724 done, total spent $1.0513
+  2500/2724 done, total spent $1.0537
+  2550/2724 done, total spent $1.0575
+  2600/2724 done, total spent $1.0606
+  2650/2724 done, total spent $1.0648
+  2700/2724 done, total spent $1.0677
+
+New solutions saved: 2724  |  cost of this run: $0.1624  |  total spent on generation: $1.0696
+Average cost per call: $0.00006  ->  a full run (4086 calls) would cost about $0.24
+
+Answers with no usable code (check raw_response): {'mistralai/mistral-small-3.2-24b-instruct': 4, 'deepseek/deepseek-v3.2': 3}

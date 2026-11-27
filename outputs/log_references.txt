@@ -1,0 +1,20 @@
+Step A: extra inputs for 0 tasks (227 cached, $0.0394 spent so far)
+Step B: running 4327 candidates on their task's inputs ...
+
+Tasks: 227  |  with a reference: 179  |  without: 48
+   no reference because only one model has passing candidates: 33
+   no reference because no candidate passes the tests: 11
+   no reference because passing candidates from different models disagree on some inputs: 4
+   average inputs compared per task: 17.4
+
+model                                          correct  incorrect  (passes tests but differs)
+deepseek/deepseek-v3.2                              11         18                          14
+google/gemma-3-27b-it                              861        212                          59
+meta-llama/llama-3.1-8b-instruct                   354        710                          74
+mistralai/mistral-small-3.2-24b-instruct           712        333                          77
+   left out as unclear (only slower or stricter than the reference): 22
+
+Judgeable candidates (reference and exact copies of it left out):
+   correct: 1906   incorrect: 1273
+   tasks with at least 1 correct AND 1 incorrect: 163
+   if we take up to 2 of each per task: 351 correct + 315 incorrect available
