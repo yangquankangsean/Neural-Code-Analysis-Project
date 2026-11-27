@@ -33,6 +33,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 TIMEOUT = 10  # seconds per candidate
 
+# How candidate code is started. Python randomises string hashing in every new process, so code
+# that returns e.g. list(some_set) could pass on one run and fail on the next. A fixed
+# PYTHONHASHSEED makes every run give the same result. (-I would ignore that variable, so the same
+# isolation is done by hand: -s = no user site-packages, -P = script folder not on sys.path,
+# and an environment holding nothing but the seed.)
+PYTHON_CMD = [sys.executable, "-s", "-P"]
+CHILD_ENV = {"PYTHONHASHSEED": "0"}
+
 
 def entry_point(prompt):
     """Name of the function the task asks for (each prompt defines exactly one)."""
@@ -60,8 +68,9 @@ def run_tests(prompt, code, tests, timeout=TIMEOUT):
             f.write(build_program(prompt, code, tests))
         try:
             p = subprocess.run(
-                [sys.executable, "-I", path],
+                PYTHON_CMD + [path],
                 cwd=folder,
+                env=CHILD_ENV,
                 stdin=subprocess.DEVNULL,   # input() fails immediately instead of waiting
                 capture_output=True,
                 text=True,

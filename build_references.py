@@ -50,7 +50,7 @@ import threading
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
-from run_tests import entry_point, import_lines
+from run_tests import CHILD_ENV, PYTHON_CMD, entry_point, import_lines
 
 # ---------------------------------------------------------------- settings ----
 # Mistral Small, not DeepSeek: DeepSeek's host ignores "reasoning off" (~8,000 tokens per answer).
@@ -219,7 +219,7 @@ def run_on_inputs(prompt, code, name, inputs):
         with open(inp, "wb") as f:
             pickle.dump(inputs, f)
         try:
-            subprocess.run([sys.executable, "-I", prog, res, inp], cwd=folder,
+            subprocess.run(PYTHON_CMD + [prog, res, inp], cwd=folder, env=CHILD_ENV,
                            stdin=subprocess.DEVNULL, capture_output=True,
                            timeout=PER_INPUT_TIMEOUT * len(inputs) + 20)
         except subprocess.TimeoutExpired:
