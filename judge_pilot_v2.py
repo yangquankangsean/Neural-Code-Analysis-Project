@@ -1,8 +1,9 @@
 """Judge pilot v2: same 40 samples as the first pilot, with the fixes for missing verdicts.
 
 Changes from v1 (say these in the report):
-  - chain-of-thought / reference prompts ask for brief reasoning (at most 150 words)
-  - answer limit 1,500 tokens for cot / reference (v1 in the repo: 4,000)
+  - the chain-of-thought prompt is removed; zero-shot and reference-guided remain
+  - reference-guided prompt asks for brief reasoning (at most 150 words); answer limit 1,500 tokens (v1: 4,000)
+  - model-side reasoning stays off; if a host rejects "reasoning off" the run stops (no fallback to reasoning)
   - Qwen requests carry frequency_penalty 0.3 against repetition loops
   - an answer with no verdict line gets ONE follow-up ("Reply with one line: VERDICT: ...");
     if that fails too it stays missing and counts as wrong
@@ -19,7 +20,7 @@ Original v1 notes follow.
 What it does
   1. Picks a balanced sample of labelled solutions (default 40: 20 correct, 20 incorrect, at most one per task).
   2. Asks Qwen3.5-9B (OpenRouter) and GPT-6-Luna (OpenAI) to judge each one with each prompt:
-     zero-shot, chain-of-thought and, if references exist, reference-guided.
+     zero-shot and, if references exist, reference-guided (v1 also had chain-of-thought; removed in v2).
   3. Saves every answer (re-running never pays twice), stops at a hard cost cap,
      and prints accuracy, unparsable/cut-off answers, tokens, cost, and a projection to the full run.
 
@@ -61,12 +62,12 @@ JUDGES = {
 QWEN_PROVIDER = "deepinfra"              # full-precision host (checked in your API test)
 CAP_USD = {"openrouter": 0.50, "openai": 0.50}   # hard stop for THIS pilot only
 PRICE_PER_M = {"gpt-6-luna": (0.10, 0.50)}       # USD per 1M input / output tokens (OpenAI pricing page)
-MAX_TOKENS = {"zero_shot": 64, "cot": 1500, "reference": 1500}
+MAX_TOKENS = {"zero_shot": 64, "reference": 1500}
 REASK_TOKENS = 16
 QWEN_FREQUENCY_PENALTY = 0.3
 REASK = 'Reply with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".'
 SEED = 2026
-FULL_RUN_VERDICTS_PER_JUDGE = (600 + 590 + 600 + 450 + 600) * 3   # original, rename (590 changed), dead code, control flow (450), reworded; x 3 prompts
+FULL_RUN_VERDICTS_PER_JUDGE = (600 + 590 + 600 + 450 + 600) * 2   # original, rename (590 changed), dead code, control flow (450), reworded; x 2 prompts
 
 SYSTEM = ("You are an expert Python code reviewer. You decide whether a candidate function correctly implements "
           "a task description for all valid inputs. Judge only functional correctness.")
@@ -74,10 +75,6 @@ ANSWER = 'End with exactly one final line: "VERDICT: CORRECT" or "VERDICT: INCOR
 USER = {
     "zero_shot": "### Task description\n```python\n{task}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
                  'Is the candidate solution correct? Answer with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".',
-    "cot": "### Task description\n```python\n{task}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
-           "Is the candidate solution correct? Reason briefly (at most 150 words): check the candidate on the "
-           "examples and on edge cases, and look for an input where it fails. Then give your verdict. "
-           + ANSWER,
     "reference": "### Task description\n```python\n{task}\n```\n\n### Reference solution (known to be correct)\n"
                  "```python\n{ref}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
                  "Is the candidate solution correct? The candidate may use a different approach or style from the "
@@ -230,14 +227,8 @@ def _real_call(cfg: dict, messages: list[dict], max_tokens: int) -> dict:
             break
         except Exception as e:
             msg = str(e).lower()
-            if cfg["backend"] == "openai" and "reasoning" in msg and kwargs.get("reasoning_effort") == "none":
-                kwargs["reasoning_effort"] = "low"          # model does not accept "none"
-                print("  note: GPT-6-Luna rejected reasoning 'none'; using 'low' (record this in the report)")
-                continue
-            if cfg["backend"] == "openrouter" and "reasoning" in msg and "reasoning" in kwargs["extra_body"]:
-                kwargs["extra_body"].pop("reasoning")      # host rejects the setting: send the request without it
-                print("  note: the Qwen host rejected 'reasoning off'; check output tokens in the summary")
-                continue
+            if "reasoning" in msg:  # never fall back to a reasoning mode: the study is without reasoning
+                raise RuntimeError(f"{cfg['model']} rejected 'reasoning off': {str(e)[:200]}") from e
             if "frequency_penalty" in msg and "frequency_penalty" in kwargs:
                 kwargs.pop("frequency_penalty")
                 print("  note: host rejected frequency_penalty; sent without it (record this in the report)")
@@ -305,13 +296,13 @@ def main():
     else:
         chosen = pick(samples, args.n)
     has_ref = sum(1 for s in chosen if s["reference"])
-    kinds = ["zero_shot", "cot"] + (["reference"] if has_ref else [])
+    kinds = ["zero_shot"] + (["reference"] if has_ref else [])
     print(f"Labels from {source}")
     print(f"Sample: {len(chosen)} ({sum(s['label'] == 'correct' for s in chosen)} correct, "
           f"{sum(s['label'] == 'incorrect' for s in chosen)} incorrect) from {len({s['task_id'] for s in chosen})} tasks; "
           f"generators: {dict(sorted(((g, sum(s['generator'] == g for s in chosen)) for g in {s['generator'] for s in chosen})))}")
     if not has_ref:
-        print("No reference solutions in this file yet: running zero-shot and chain-of-thought only.")
+        print("No reference solutions in this file yet: running zero-shot only.")
 
     jobs = []
     for judge in args.judges:
@@ -322,7 +313,7 @@ def main():
                 jobs.append((judge, kind, s))
 
     # estimate: ~3.5 characters per token; assumed output tokens until real numbers exist
-    est_out = {"zero_shot": 5, "cot": 400, "reference": 400}
+    est_out = {"zero_shot": 5, "reference": 400}
     est = defaultdict(float)
     for judge, kind, s in jobs:
         tin = len(json.dumps(messages_for(kind, desc[s["task_id"]], s["code"], s["reference"]))) / 3.5
