@@ -1,0 +1,62 @@
+row,task_id,mceval_id,input,input_source,reference_output,canonical_output,labels_affected_in_task,claude_verdict,gemini_verdict,manual_verdict,verdict,dropped_by,unanimous
+1,101,Java/42,square_permutations([]),extra,1,0,1,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+2,126,PHP/8,"compare_cards('C', 'JC', 'TC')",extra,1,EXC:TypeError,2,ambiguous,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+3,126,PHP/8,"compare_cards('S', 'TS', '9S')",extra,1,EXC:TypeError,2,ambiguous,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+4,153,Python/28,"string_transformation('aa', 'bb', [('a', 'b')])",extra,1,2,4,canonical_right,canonical_right,ambiguous,ambiguous,manual,no
+5,153,Python/28,"string_transformation('abc', 'acb', [('b', 'c'), ('c', 'b')])",extra,'NO ANSWER!',2,4,canonical_right,canonical_right,ambiguous,ambiguous,manual,no
+6,153,Python/28,"string_transformation('abc', 'bac', [('a', 'b'), ('b', 'a')])",extra,'NO ANSWER!',2,4,canonical_right,canonical_right,ambiguous,ambiguous,manual,no
+7,172,Racket/37,"find_word_and_count('Python', 'I love Python and python is great')",extra,"[2, 7]","[2, 2]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+8,172,Racket/37,"find_word_and_count('cat', 'The cat in the hat sat on the mat')",extra,"[1, 4]","[1, 1]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+9,172,Racket/37,"find_word_and_count('is', 'This is a test is it not')",extra,"[2, 5]","[2, 1]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+10,172,Racket/37,"find_word_and_count('test', 'Testing the test function')",extra,"[1, 12]","[1, 2]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+11,172,Racket/37,"find_word_and_count('apple', 'An apple a day keeps the doctor away')",extra,"[1, 3]","[1, 1]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+12,172,Racket/37,"find_word_and_count('banana', 'I like bananas but not banana')",extra,"[1, 23]","[1, 5]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+13,172,Racket/37,"find_word_and_count('quick', 'The quick brown fox jumps over the lazy dog')",extra,"[1, 4]","[1, 1]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+14,172,Racket/37,"find_word_and_count('lazy', 'The quick brown fox jumps over the lazy dog')",extra,"[1, 35]","[1, 7]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+15,172,Racket/37,"find_word_and_count('fox', 'The quick brown fox jumps over the lazy dog')",extra,"[1, 16]","[1, 3]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+16,172,Racket/37,"find_word_and_count('dog', 'The quick brown fox jumps over the lazy dog')",extra,"[1, 40]","[1, 8]",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+17,189,Rust/42,"max_prime_factor_in_list([1, 1, 1, 1, 1])",extra,1,None,2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+18,189,Rust/42,"max_prime_factor_in_list([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])",extra,1,None,2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+19,201,Shell/6,"evaluate_hand('7 7 7 7 2', 'H D S C H')",extra,'High Card','Three of a Kind',4,canonical_right,canonical_right,canonical_right,canonical_right,,yes
+20,220,Tcl/39,"maximize_value(100, 3, [[10, 1], [20, 2], [30, 3], [40, 4]])",extra,140,300,2,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+21,220,Tcl/39,"maximize_value(100, 3, [[10, 1], [20, 2], [30, 3], [40, 4], [50, 5]])",extra,140,420,2,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+22,30,Common Lisp/17,"segments_intersect(0, 0, 1, 1, -1, -1, 1, 1)",extra,False,"(0, 0)",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+23,30,Common Lisp/17,"segments_intersect(0, 0, 1, 1, 1, 1, 2, 2)",extra,False,"(1, 1)",2,canonical_right,canonical_right,canonical_right,canonical_right,,yes
+24,30,Common Lisp/17,"segments_intersect(0, 0, 1, 1, 0.5, 0.5, 1.5, 1.5)",extra,False,"(1, 1)",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+25,30,Common Lisp/17,"segments_intersect(0, 0, 1, 1, 0, 0, 1, 1)",extra,False,"(0, 0)",2,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+26,30,Common Lisp/17,"segments_intersect(0, 0, 1, 1, 0, 0, 0, 1)",extra,False,"(0.0, 0.0)",2,canonical_right,canonical_right,canonical_right,canonical_right,,yes
+27,30,Common Lisp/17,"segments_intersect(0, 0, 1, 1, 1, 0, 0, 0)",extra,False,"(0.0, 0.0)",2,canonical_right,canonical_right,canonical_right,canonical_right,,yes
+28,30,Common Lisp/17,"segments_intersect(0, 0, 1, 1, 0, 0, 0, 0)",extra,False,"(0, 0)",2,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+29,45,Elixir/11,"find_indices([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 40)",extra,"(-1, -1)",EXC:ValueError,2,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+30,45,Elixir/11,"find_indices([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 1)",extra,"(-1, -1)",EXC:ValueError,2,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+31,79,Fortran/49,"find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10])",extra,"(11, 5)",EXC:ValueError,2,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+32,79,Fortran/49,"find_missing_and_duplicate_ids([10, 11, 12, 13, 14, 15, 16, 16, 17, 18, 19, 20])",extra,"(21, 16)",EXC:ValueError,2,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+33,79,Fortran/49,"find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15, 16, 17, 18, 19, 20])",extra,"(21, 15)",EXC:ValueError,2,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+34,79,Fortran/49,"find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 23, 24, 25, 26, 27, 28, 29, 30])",extra,"(31, 23)",EXC:ValueError,2,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+35,122,Kotlin/35,"days_between_dates(2000, 1, 1, 1999, 12, 31)",extra,1,-1,4,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+36,151,Python/20,"polynomial_to_string(2, [0, 0, 0])",extra,'','0',3,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+37,151,Python/20,"polynomial_to_string(5, [0, 0, 0, 0, 0, 0])",extra,'','0',3,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+38,209,Swift/12,"most_frequent_target_after_key([], 1)",extra,-1,EXC:ValueError,2,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+39,209,Swift/12,"most_frequent_target_after_key([1], 1)",extra,-1,EXC:ValueError,2,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+40,226,Visual Basic/37,"move_zeros_to_end([-1, 0, -2, 0, -3, 0, -4, 0, -5])",extra,"[-1, -2, -3, -4, -5, 0, 0, 0, 0]","[-5, -4, -3, -2, -1, 0, 0, 0, 0]",3,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+41,226,Visual Basic/37,"move_zeros_to_end([5, 4, 3, 2, 1, 0])",extra,"[5, 4, 3, 2, 1, 0]","[1, 2, 3, 4, 5, 0]",3,ambiguous,ambiguous,ambiguous,ambiguous,claude+gemini+manual,yes
+42,21,CoffeeScript/7,"find_added_letter('world', 'wrold')",extra,None,'\x00',3,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+43,68,F#/34,"final_position('', 0)",extra,"(0, 0)",EXC:ZeroDivisionError,2,invalid_input,reference_right,ambiguous,invalid_input,claude+manual,no
+44,71,F#/39,"maximum_minimum_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 1)",extra,19,0,3,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+45,71,F#/39,"maximum_minimum_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 0)",extra,19,0,3,invalid_input,invalid_input,invalid_input,invalid_input,claude+gemini+manual,yes
+46,139,Perl/24,"remaining_trees(100, [[0, 100], [100, 200]])",extra,0,-100,2,invalid_input,invalid_input,reference_right,invalid_input,claude+gemini,no
+47,159,R/16,"maximize_shortest_hop(30, 6, 2, [5, 10, 15, 20, 25, 30])",extra,5,0,1,invalid_input,reference_right,invalid_input,invalid_input,claude+manual,no
+48,159,R/16,"maximize_shortest_hop(10, 5, 2, [1, 3, 5, 7, 9])",extra,2,1,1,reference_right,reference_right,reference_right,reference_right,,yes
+49,194,Scheme/6,length_of_last_word('a1b2c3'),extra,6,3,2,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+50,194,Scheme/6,length_of_last_word('hello world!'),extra,6,5,2,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+51,194,Scheme/6,length_of_last_word('hello-world'),extra,11,10,2,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+52,194,Scheme/6,length_of_last_word('hello123'),extra,8,5,2,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+53,194,Scheme/6,length_of_last_word('hello world 123'),extra,3,0,2,invalid_input,ambiguous,ambiguous,invalid_input,claude+gemini+manual,yes
+54,216,Tcl/21,find_max_population_year([]),extra,0,None,1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+55,216,Tcl/21,"find_max_population_year([[1900, 1900]])",extra,1900,None,1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+56,223,Visual Basic/9,"next_greater_element([1, 1, 1], [1, 2, 1, 3, 1, 4])",extra,"[2, 2, 2]","[4, 4, 4]",1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+57,223,Visual Basic/9,"next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 1])",extra,"[2, 3, 4, 5, -1]","[-1, 3, 4, 5, -1]",1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+58,223,Visual Basic/9,"next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 2])",extra,"[2, 3, 4, 5, -1]","[2, -1, 4, 5, -1]",1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+59,223,Visual Basic/9,"next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 3])",extra,"[2, 3, 4, 5, -1]","[2, 3, -1, 5, -1]",1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+60,223,Visual Basic/9,"next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 4])",extra,"[2, 3, 4, 5, -1]","[2, 3, 4, -1, -1]",1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes
+61,223,Visual Basic/9,"next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])",extra,"[2, 3, 4, 5, 6]","[-1, -1, -1, -1, -1]",1,invalid_input,ambiguous,invalid_input,invalid_input,claude+gemini+manual,yes

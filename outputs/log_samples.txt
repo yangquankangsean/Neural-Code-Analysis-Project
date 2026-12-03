@@ -1,26 +1,31 @@
-Stripping comments/docstrings from 3176 candidates and re-checking behaviour ...
+<unknown>:17: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:5: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:18: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:5: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:14: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:5: SyntaxWarning: invalid escape sequence '\d'
+Stripping comments/docstrings from 3191 candidates and re-checking behaviour ...
 
 Left out:
    task has no reference: 915
-   duplicate code within the task: 697
-   is the reference (or a copy of it): 211
-   label unclear (only slower or stricter than the reference): 22
-   stripping changed the outputs: 9
+   duplicate code within the task: 707
+   is the reference (or a copy of it): 208
+   label unclear (only slower or stricter than the reference): 10
    code doesn't parse: 3
-   stripping changed the test result: 1
 
-Tasks with a reference: 179  |  with at least 1 correct AND 1 incorrect: 163
+Tasks with a reference: 179  |  with at least 1 correct AND 1 incorrect: 160
 Selected: 300 correct + 300 incorrect = 600 samples  (target 300 + 300)
 
 Incorrect samples by reason:
-   fails_tests (fail): 201
-   passes_tests_but_differs: 90
-   fails_tests (error): 9
+   fails_tests (fail): 219
+   passes_tests_but_differs: 68
+   fails_tests (error): 12
+   fails_tests (timeout): 1
 
 model                                          correct  incorrect
-deepseek/deepseek-v3.2                               6         14
-google/gemma-3-27b-it                              109         32
-meta-llama/llama-3.1-8b-instruct                    61        176
-mistralai/mistral-small-3.2-24b-instruct           124         78
+deepseek/deepseek-v3.2                               3          8
+google/gemma-3-27b-it                              123         34
+meta-llama/llama-3.1-8b-instruct                    61        178
+mistralai/mistral-small-3.2-24b-instruct           113         80
 
 wrote outputs/samples.jsonl

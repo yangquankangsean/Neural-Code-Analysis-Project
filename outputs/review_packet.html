@@ -5,7 +5,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid 
 th{background:#fafaf9}code{font-size:13px}h2{border-top:2px solid #222;padding-top:1rem;margin-top:2.5rem}
 .rule td:first-child{font-weight:600;white-space:nowrap}details{margin:.5rem 0}</style></head><body>
 <h1>Review packet: 61 disagreements, 22 tasks</h1>
-<p>For each disputed input, decide on your own which verdict applies and type it into <b>your own</b> CSV (<code>review_mabel.csv</code> or <code>review_darren.csv</code>). Don't look at each other's file or Sean's draft until you're both done. Decide per task: most tasks have several near-identical rows.</p>
+<p>Blind packet for the 2nd and 3rd layers of the canonical review: the 61 inputs where the canonical solution and our reference disagree, without the 1st-layer (Claude) verdicts. Layer 2 (Gemini) is in <code>gemini_vs_claude_verdict_review.md</code>, layer 3 (manual, Mabel) in <code>manual_canonical_review.csv</code>; layer 1 is <code>canonical_review_verdicts.csv</code> (full context with both solutions in <code>canonical_review.html</code>). Decide per task: most tasks have several near-identical rows.</p>
 <table class=rule><tr><th>Verdict</th><th>Use it when</th></tr>
 <tr><td>invalid_input</td><td>The input breaks a rule stated in the description (wrong sizes, out-of-range values, a precondition not met)</td></tr>
 <tr><td>ambiguous</td><td>The input is valid, but the description allows two readings that give different answers</td></tr>

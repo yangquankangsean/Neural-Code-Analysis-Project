@@ -17,9 +17,12 @@ What it does, per task:
             incorrect = everything else ("passes_tests_but_differs" are the interesting ones)
 
   Checking the extra inputs (professor's suggestion): make_canonical_review.py runs the canonical
-  McEval-Hard solutions on every input and lists the ones where they disagree with our reference;
-  each was then checked by hand in outputs/canonical_review_verdicts.csv. This script applies
-  those verdicts (if the file exists):
+  McEval-Hard solutions on every input and lists the ones where they disagree with our reference.
+  These 61 inputs went through 3 review layers: 1) Claude, outputs/canonical_review_verdicts.csv;
+  2) Gemini, outputs/gemini_vs_claude_verdict_review.md; 3) manual (Mabel),
+  outputs/manual_canonical_review.csv. make_final_review.py combines them into
+  outputs/canonical_review_final.csv (an input is dropped if ANY layer drops it). This script
+  applies the verdicts of the --review file (default: that final file, if it exists):
      invalid_input / ambiguous  -> the input is dropped before step B
      canonical_right            -> the canonical output is the expected one: only candidates that
                                    return it can become the reference
@@ -62,7 +65,7 @@ MAX_INPUT_CHARS = 2000           # skip absurdly large inputs
 STOP_AT_USD = 1.00               # step A stops at this total
 PER_INPUT_TIMEOUT = 2            # seconds a candidate may spend on one input
 WORKERS = 8
-REVIEW_FILE = "outputs/canonical_review_verdicts.csv"   # hand-checked inputs (see docstring)
+REVIEW_FILE = "outputs/canonical_review_final.csv"   # final verdicts of the 3-layer canonical review (see docstring)
 DROP_VERDICTS = {"invalid_input", "ambiguous"}
 # Which model's solution to prefer as the reference, if several agree.
 REFERENCE_PREFERENCE = ["deepseek/deepseek-v3.2", "mistralai/mistral-small-3.2-24b-instruct",
@@ -240,7 +243,7 @@ def normalise_code(code):
 
 
 def load_review(path):
-    """task_id -> {input text: (verdict, canonical output)} from the hand-checked review sheet."""
+    """task_id -> {input text: (verdict, canonical output)} from a canonical review sheet (columns task_id, input, verdict, canonical_output)."""
     review = defaultdict(dict)
     if path and os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
@@ -252,7 +255,7 @@ def load_review(path):
 
 def pick_reference(cands, outputs, expected=None):
     """cands: candidates of one task; outputs: candidate_id -> list of outputs (or None);
-    expected: {input index: output} that the reference must return (hand-checked)."""
+    expected: {input index: output} that the reference must return (canonical_right in the review)."""
     expected = expected or {}
     passing = [c for c in cands if c["test_status"] == "pass" and outputs.get(c["candidate_id"])]
     if not passing:
@@ -260,7 +263,7 @@ def pick_reference(cands, outputs, expected=None):
     if expected:
         passing = [c for c in passing if all(outputs[c["candidate_id"]][i] == o for i, o in expected.items())]
         if not passing:
-            return None, [], "no passing candidate returns the hand-checked outputs"
+            return None, [], "no passing candidate returns the reviewed canonical outputs"
     n = len(outputs[passing[0]["candidate_id"]])
     # inputs on which most passing candidates crash are probably invalid inputs: ignore them
     keep = [i for i in range(n)
@@ -295,7 +298,7 @@ def main():
     ap.add_argument("--data", default="data/mceval_hard_python.parquet")
     ap.add_argument("--candidates", default="outputs/candidates_tested.jsonl")
     ap.add_argument("--outdir", default="outputs")
-    ap.add_argument("--review", default=REVIEW_FILE, help="hand-checked review sheet ('' to ignore)")
+    ap.add_argument("--review", default=REVIEW_FILE, help="canonical review verdicts CSV ('' to ignore)")
     args = ap.parse_args()
 
     import pandas as pd
@@ -378,7 +381,7 @@ def main():
         sources[tid] = ["tests" if call_text(t["name"], a, k) in base_texts else "extra" for a, k in allin]
 
     if review:
-        print(f"Hand-checked inputs ({args.review}): {n_dropped} dropped, "
+        print(f"Canonical review verdicts ({args.review}): {n_dropped} dropped, "
               f"{sum(len(e) for e in expected.values())} with a corrected expected output")
     jobs = [(t, c) for t in tasks for c in by_task[t["task_id"]]]
     print(f"Step B: running {len(jobs)} candidates on their task's inputs ...")
