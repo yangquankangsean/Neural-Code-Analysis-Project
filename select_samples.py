@@ -19,14 +19,19 @@ What it does:
      Within a task, different models are preferred; for incorrect samples, those that pass
      the tests but are wrong come first (they are the hardest for a judge).
 
+Stability: "random" here never means one shared random sequence. Every candidate and every
+task gets its own fixed pseudo-random rank, a hash of (SEED, its id), so a label change in
+one task can only change the picks of that task (plus, at most, which task is the last one
+to get a second sample in round 2). The rest of the 600 samples stay the same.
+
 Usage:  python select_samples.py
 Needs:  pip install pandas pyarrow   (no API calls, costs nothing)
 """
 import argparse
 import ast
+import hashlib
 import io
 import json
-import random
 import re
 import tokenize
 from collections import Counter, defaultdict
@@ -89,6 +94,11 @@ def strip_comments_and_docstrings(code):
     text = re.sub(r"\n\s*\n(\s*\n)+", "\n\n", "\n".join(out)).strip()
     ast.parse(text)                                    # must still be valid Python
     return text
+
+
+def stable_rank(*parts):
+    """A fixed pseudo-random sort key for one item, independent of every other item."""
+    return hashlib.sha256(":".join(map(str, (SEED,) + parts)).encode("utf-8")).hexdigest()
 
 
 def normalise(code):
@@ -167,15 +177,12 @@ def main():
         pool_by_task[c["task_id"]][c["label"]].append(c)
 
     # ---- 3. select ----
-    rng = random.Random(SEED)
     paired = sorted(t for t, p in pool_by_task.items() if p["correct"] and p["incorrect"])
 
     def ordered(cs, label):
         """Order candidates of one task so that the first picks come from different models."""
-        cs = cs[:]
-        rng.shuffle(cs)
-        if label == "incorrect":
-            cs.sort(key=lambda c: INCORRECT_PRIORITY.get(c["label_reason"], 9))
+        cs = sorted(cs, key=lambda c: (INCORRECT_PRIORITY.get(c["label_reason"], 9) if label == "incorrect" else 0,
+                                       stable_rank("candidate", c["candidate_id"])))
         out, used = [], set()
         for c in cs:                                   # first one per model ...
             if c["model"] not in used:
@@ -189,8 +196,7 @@ def main():
     for lab in ("correct", "incorrect"):
         for t in paired:                               # round 1: one per task
             chosen[lab].append(queues[(t, lab)].pop(0))
-        extra_tasks = [t for t in paired if queues[(t, lab)]]
-        rng.shuffle(extra_tasks)
+        extra_tasks = sorted((t for t in paired if queues[(t, lab)]), key=lambda t: stable_rank("extra", lab, t))
         for t in extra_tasks:                          # round 2: a second one, until TARGET
             if len(chosen[lab]) >= TARGET or MAX_PER_TASK < 2:
                 break
