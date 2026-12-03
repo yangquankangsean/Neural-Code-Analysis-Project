@@ -1,0 +1,829 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><title>Review packet: 61 disagreements</title><style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#222}
+pre{background:#f5f5f4;padding:.8rem;overflow:auto;font-size:13px;border-radius:6px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#fafaf9}code{font-size:13px}h2{border-top:2px solid #222;padding-top:1rem;margin-top:2.5rem}
+.rule td:first-child{font-weight:600;white-space:nowrap}details{margin:.5rem 0}</style></head><body>
+<h1>Review packet: 61 disagreements, 22 tasks</h1>
+<p>For each disputed input, decide on your own which verdict applies and type it into <b>your own</b> CSV (<code>review_mabel.csv</code> or <code>review_darren.csv</code>). Don't look at each other's file or Sean's draft until you're both done. Decide per task: most tasks have several near-identical rows.</p>
+<table class=rule><tr><th>Verdict</th><th>Use it when</th></tr>
+<tr><td>invalid_input</td><td>The input breaks a rule stated in the description (wrong sizes, out-of-range values, a precondition not met)</td></tr>
+<tr><td>ambiguous</td><td>The input is valid, but the description allows two readings that give different answers</td></tr>
+<tr><td>canonical_right</td><td>Valid and clear input; the professor's solution is right, so our answer key (reference) is wrong</td></tr>
+<tr><td>reference_right</td><td>Valid and clear input; our answer key is right and the professor's solution is wrong</td></tr></table>
+<p>"Reference" = the answer our pipeline produced from the generator models. "Canonical" = the professor's Python solution. <code>EXC:</code> means the code raised that exception.</p>
+<h3>Contents</h3><ol>
+<li><a href="#t101">Task 101 (Java/42)</a>: 1 input(s)</li>
+<li><a href="#t126">Task 126 (PHP/8)</a>: 2 input(s)</li>
+<li><a href="#t153">Task 153 (Python/28)</a>: 3 input(s)</li>
+<li><a href="#t172">Task 172 (Racket/37)</a>: 10 input(s)</li>
+<li><a href="#t189">Task 189 (Rust/42)</a>: 2 input(s)</li>
+<li><a href="#t201">Task 201 (Shell/6)</a>: 1 input(s)</li>
+<li><a href="#t220">Task 220 (Tcl/39)</a>: 2 input(s)</li>
+<li><a href="#t30">Task 30 (Common Lisp/17)</a>: 7 input(s)</li>
+<li><a href="#t45">Task 45 (Elixir/11)</a>: 2 input(s)</li>
+<li><a href="#t79">Task 79 (Fortran/49)</a>: 4 input(s)</li>
+<li><a href="#t122">Task 122 (Kotlin/35)</a>: 1 input(s)</li>
+<li><a href="#t151">Task 151 (Python/20)</a>: 2 input(s)</li>
+<li><a href="#t209">Task 209 (Swift/12)</a>: 2 input(s)</li>
+<li><a href="#t226">Task 226 (Visual Basic/37)</a>: 2 input(s)</li>
+<li><a href="#t21">Task 21 (CoffeeScript/7)</a>: 1 input(s)</li>
+<li><a href="#t68">Task 68 (F#/34)</a>: 1 input(s)</li>
+<li><a href="#t71">Task 71 (F#/39)</a>: 2 input(s)</li>
+<li><a href="#t139">Task 139 (Perl/24)</a>: 1 input(s)</li>
+<li><a href="#t159">Task 159 (R/16)</a>: 2 input(s)</li>
+<li><a href="#t194">Task 194 (Scheme/6)</a>: 5 input(s)</li>
+<li><a href="#t216">Task 216 (Tcl/21)</a>: 2 input(s)</li>
+<li><a href="#t223">Task 223 (Visual Basic/9)</a>: 6 input(s)</li>
+</ol>
+<h2 id="t101">Task 101 &middot; Java/42 &middot; 1 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>1</b></p>
+<h4>Description</h4><pre>import math
+from typing import List
+
+def square_permutations(A: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    Given a non-negative integer list A, if the sum of each pair of adjacent elements in the list is a perfect square, then the list is considered a square list.
+    Return the number of square permutations of A. Two permutations A1 and A2 are considered different if there exists an index i such that A1[i] != A2[i].
+
+    Args:
+        A: The input non-negative integer list.
+
+    Returns:
+        The number of square permutations of A.
+
+    Example:
+        &gt;&gt;&gt; square_permutations([1, 17, 8])
+        2
+
+        &gt;&gt;&gt; square_permutations([2, 2, 2])
+        1
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate([1, 8, 27]) == 0
+    assert candidate([1, 8, 17]) == 2
+    assert candidate([4, 1, 3, 0, 2]) == 0
+
+def test_check():
+    check(square_permutations)
+
+test_check()
+print(&quot;All tests passed&quot;)</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>1</td><td><code>square_permutations([])</code></td><td><code>1</code></td><td><code>0</code></td><td></td></tr>
+</table>
+<h2 id="t126">Task 126 &middot; PHP/8 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>def compare_cards(trump_suit: str, card1: str, card2: str) -&gt; int:
+    &quot;&quot;&quot;
+    Compares two playing cards to determine which one is higher based on a given trump suit.
+    In this game, each card is represented by its suit and rank (e.g., &#x27;8D&#x27;, &#x27;QS&#x27;).
+    The trump suit is one of the four suits: Spades (S), Hearts (H), Diamonds (D), or Clubs (C).
+    The rules for comparison are as follows:
+    - If neither card is of the trump suit, the card with the higher rank wins.
+    - If both cards are of the trump suit, the card with the higher rank wins.
+    - If one card is of the trump suit and the other is not, the trump suit card wins regardless of rank.
+    - If both cards have the same rank, the result is a draw.
+    
+    Args:
+        trump_suit: The trump suit
+        card1: Card string
+        card2: Card string
+        
+    Returns:
+        1 if the first card wins, -1 if the second card wins, and 0 for a draw.
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(&#x27;S&#x27;, &#x27;8D&#x27;, &#x27;3S&#x27;) == -1
+    assert candidate(&#x27;S&#x27;, &#x27;8D&#x27;, &#x27;9S&#x27;) == -1  # Non-trump vs trump
+    assert candidate(&#x27;H&#x27;, &#x27;8H&#x27;, &#x27;7H&#x27;) == 1   # Both trump, first higher
+    assert candidate(&#x27;D&#x27;, &#x27;9C&#x27;, &#x27;9S&#x27;) == 0   # Same rank, non-trump
+    assert candidate(&#x27;C&#x27;, &#x27;QH&#x27;, &#x27;JS&#x27;) == 1   # Neither trump, first higher
+    assert candidate(&#x27;D&#x27;, &#x27;KD&#x27;, &#x27;AD&#x27;) == -1  # Both trump, second higher
+
+def test_check():
+    check(compare_cards)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>2</td><td><code>compare_cards(&#x27;C&#x27;, &#x27;JC&#x27;, &#x27;TC&#x27;)</code></td><td><code>1</code></td><td><code>EXC:TypeError</code></td><td></td></tr>
+<tr><td>3</td><td><code>compare_cards(&#x27;S&#x27;, &#x27;TS&#x27;, &#x27;9S&#x27;)</code></td><td><code>1</code></td><td><code>EXC:TypeError</code></td><td></td></tr>
+</table>
+<h2 id="t153">Task 153 &middot; Python/28 &middot; 3 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>4</b></p>
+<h4>Description</h4><pre>from collections import deque
+from typing import List, Tuple, Union
+
+def string_transformation(A: str, B: str, rules: List[Tuple[str, str]]) -&gt; Union[int, str]:
+    &quot;&quot;&quot;
+    Perform string transformation from A to B using a set of transformation rules.
+
+    This function takes an initial string A and a target string B, along with a list
+    of transformation rules, and attempts to transform A into B using the rules.
+    A Breadth-First Search (BFS) algorithm is used to explore the possible transformations
+    up to a maximum of 10 steps. If A can be transformed into B within 10 steps, the function
+    returns the minimum number of steps required. If it&#x27;s not possible, the function returns
+    &quot;NO ANSWER!&quot;.
+
+    Parameters:
+    A (str): The initial string to be transformed.
+    B (str): The target string to be achieved.
+    rules (list of tuples): A list of transformation rules, where each rule is a tuple
+                            containing the source substring (to be replaced) and the
+                            target substring (to replace with).
+
+    Returns:
+    Union[int, str]: The minimum number of transformation steps if possible, otherwise &quot;NO ANSWER!&quot;.
+
+    Examples:
+    &gt;&gt;&gt; string_transformation(&quot;abcd&quot;, &quot;xyz&quot;, [(&quot;abc&quot;, &quot;xu&quot;), (&quot;ud&quot;, &quot;y&quot;), (&quot;y&quot;, &quot;yz&quot;)])
+    3
+    &gt;&gt;&gt; string_transformation(&quot;aaa&quot;, &quot;bbbb&quot;, [(&quot;a&quot;, &quot;b&quot;), (&quot;aa&quot;, &quot;bb&quot;), (&quot;aaa&quot;, &quot;bbb&quot;)])
+    &#x27;NO ANSWER!&#x27;
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def test_string_transformation():
+    # Test case 1
+    A1 = &quot;abcd&quot;
+    B1 = &quot;xyz&quot;
+    rules1 = [(&quot;abc&quot;, &quot;xu&quot;), (&quot;ud&quot;, &quot;y&quot;), (&quot;y&quot;, &quot;yz&quot;)]
+    expected_result1 = 3
+    assert string_transformation(A1, B1, rules1) == expected_result1, &quot;Test case 1 failed&quot;
+
+    # Test case 2
+    A2 = &quot;aaa&quot;
+    B2 = &quot;bbbb&quot;
+    rules2 = [(&quot;a&quot;, &quot;b&quot;), (&quot;aa&quot;, &quot;bb&quot;), (&quot;aaa&quot;, &quot;bbb&quot;)]
+    expected_result2 = &quot;NO ANSWER!&quot;
+    assert string_transformation(A2, B2, rules2) == expected_result2, &quot;Test case 2 failed&quot;
+
+    # Test case 3
+    A3 = &quot;hello&quot;
+    B3 = &quot;world&quot;
+    rules3 = [(&quot;h&quot;, &quot;w&quot;), (&quot;e&quot;, &quot;o&quot;), (&quot;l&quot;, &quot;r&quot;), (&quot;lol&quot;, &quot;ldr&quot;)]
+    expected_result3 = &quot;NO ANSWER!&quot;
+    assert string_transformation(A3, B3, rules3) == expected_result3, &quot;Test case 3 failed&quot;
+
+    print(&quot;All test cases passed!&quot;)
+
+test_string_transformation()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>4</td><td><code>string_transformation(&#x27;aa&#x27;, &#x27;bb&#x27;, [(&#x27;a&#x27;, &#x27;b&#x27;)])</code></td><td><code>1</code></td><td><code>2</code></td><td></td></tr>
+<tr><td>5</td><td><code>string_transformation(&#x27;abc&#x27;, &#x27;acb&#x27;, [(&#x27;b&#x27;, &#x27;c&#x27;), (&#x27;c&#x27;, &#x27;b&#x27;)])</code></td><td><code>&#x27;NO ANSWER!&#x27;</code></td><td><code>2</code></td><td></td></tr>
+<tr><td>6</td><td><code>string_transformation(&#x27;abc&#x27;, &#x27;bac&#x27;, [(&#x27;a&#x27;, &#x27;b&#x27;), (&#x27;b&#x27;, &#x27;a&#x27;)])</code></td><td><code>&#x27;NO ANSWER!&#x27;</code></td><td><code>2</code></td><td></td></tr>
+</table>
+<h2 id="t172">Task 172 &middot; Racket/37 &middot; 10 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>import re
+from typing import List, Union
+
+def find_word_and_count(word: str, text: str) -&gt; Union[List[int], int]:
+    &quot;&quot;&quot;This function searches for a given word in a text, counting its occurrences and finding the position of its first appearance.
+    The search is case-insensitive and looks for complete word matches only.
+    If the word is not found, the function returns -1. Otherwise, it returns a list containing the count of occurrences and the position of the first occurrence.
+
+    Examples:
+    &gt;&gt;&gt; find_word_and_count(&quot;To&quot;, &quot;to be or not to be is a question&quot;)
+    [2, 0]
+    &gt;&gt;&gt; find_word_and_count(&quot;to&quot;, &quot;Did the Ottoman Empire lose its power at that time&quot;)
+    -1
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(&quot;To&quot;, &quot;to be or not to be is a question&quot;) == [2, 0]
+    assert candidate(&quot;to&quot;, &quot;Did the Ottoman Empire lose its power at that time&quot;) == -1
+    assert candidate(&quot;a&quot;, &quot;A man a plan a canal Panama&quot;) == [3, 0]
+
+def test_check():
+    check(find_word_and_count)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>7</td><td><code>find_word_and_count(&#x27;Python&#x27;, &#x27;I love Python and python is great&#x27;)</code></td><td><code>[2, 7]</code></td><td><code>[2, 2]</code></td><td></td></tr>
+<tr><td>8</td><td><code>find_word_and_count(&#x27;cat&#x27;, &#x27;The cat in the hat sat on the mat&#x27;)</code></td><td><code>[1, 4]</code></td><td><code>[1, 1]</code></td><td></td></tr>
+<tr><td>9</td><td><code>find_word_and_count(&#x27;is&#x27;, &#x27;This is a test is it not&#x27;)</code></td><td><code>[2, 5]</code></td><td><code>[2, 1]</code></td><td></td></tr>
+<tr><td>10</td><td><code>find_word_and_count(&#x27;test&#x27;, &#x27;Testing the test function&#x27;)</code></td><td><code>[1, 12]</code></td><td><code>[1, 2]</code></td><td></td></tr>
+<tr><td>11</td><td><code>find_word_and_count(&#x27;apple&#x27;, &#x27;An apple a day keeps the doctor away&#x27;)</code></td><td><code>[1, 3]</code></td><td><code>[1, 1]</code></td><td></td></tr>
+<tr><td>12</td><td><code>find_word_and_count(&#x27;banana&#x27;, &#x27;I like bananas but not banana&#x27;)</code></td><td><code>[1, 23]</code></td><td><code>[1, 5]</code></td><td></td></tr>
+<tr><td>13</td><td><code>find_word_and_count(&#x27;quick&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 4]</code></td><td><code>[1, 1]</code></td><td></td></tr>
+<tr><td>14</td><td><code>find_word_and_count(&#x27;lazy&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 35]</code></td><td><code>[1, 7]</code></td><td></td></tr>
+<tr><td>15</td><td><code>find_word_and_count(&#x27;fox&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 16]</code></td><td><code>[1, 3]</code></td><td></td></tr>
+<tr><td>16</td><td><code>find_word_and_count(&#x27;dog&#x27;, &#x27;The quick brown fox jumps over the lazy dog&#x27;)</code></td><td><code>[1, 40]</code></td><td><code>[1, 8]</code></td><td></td></tr>
+</table>
+<h2 id="t189">Task 189 &middot; Rust/42 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def max_prime_factor_in_list(numbers: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    Finds the number with the largest prime factor in a given list of numbers.
+
+    The function iterates through each number in the list and calculates its largest prime factor. 
+    It then compares these factors to find the number with the largest prime factor.
+
+    Arguments:
+    - numbers: A list of integers.
+
+    Returns:
+    - The number from the list that has the largest prime factor.
+
+    Examples:
+    &gt;&gt;&gt; max_prime_factor_in_list([36, 38, 40, 42])
+    38
+    &gt;&gt;&gt; max_prime_factor_in_list([10, 15, 21, 22])
+    22
+    &gt;&gt;&gt; max_prime_factor_in_list([7, 11, 13, 19])
+    19
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate([36, 38, 40, 42]) == 38
+    assert candidate([10, 15, 21, 22]) == 22
+    assert candidate([7, 11, 13, 19]) == 19
+    assert candidate([2, 3, 5, 7]) == 7
+
+def test_check():
+    check(max_prime_factor_in_list)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>17</td><td><code>max_prime_factor_in_list([1, 1, 1, 1, 1])</code></td><td><code>1</code></td><td><code>None</code></td><td></td></tr>
+<tr><td>18</td><td><code>max_prime_factor_in_list([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])</code></td><td><code>1</code></td><td><code>None</code></td><td></td></tr>
+</table>
+<h2 id="t201">Task 201 &middot; Shell/6 &middot; 1 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>4</b></p>
+<h4>Description</h4><pre>def evaluate_hand(ranks: str, suits: str) -&gt; str:
+    &quot;&quot;&quot;
+    Evaluate poker hands based on given ranks and suits.
+    The function takes two strings: one for ranks and one for suits, each value separated by spaces.
+    Returns the best hand type: &quot;Flush&quot;, &quot;Three of a Kind&quot;, &quot;Pair&quot;, or &quot;High Card&quot;.
+    &gt;&gt;&gt; evaluate_hand(&quot;2 3 4 5 6&quot;, &quot;H H H H H&quot;)
+    &#x27;Flush&#x27;
+    &gt;&gt;&gt; evaluate_hand(&quot;4 4 4 7 8&quot;, &quot;H D S C H&quot;)
+    &#x27;Three of a Kind&#x27;
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(&quot;2 3 4 5 6&quot;, &quot;H H H H H&quot;) == &quot;Flush&quot;
+    assert candidate(&quot;4 4 4 7 8&quot;, &quot;H D S C H&quot;) == &quot;Three of a Kind&quot;
+    assert candidate(&quot;5 5 9 10 J&quot;, &quot;C D H S D&quot;) == &quot;Pair&quot;
+    assert candidate(&quot;2 3 5 8 K&quot;, &quot;C D H S D&quot;) == &quot;High Card&quot;
+
+
+def test_check():
+    check(evaluate_hand)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>19</td><td><code>evaluate_hand(&#x27;7 7 7 7 2&#x27;, &#x27;H D S C H&#x27;)</code></td><td><code>&#x27;High Card&#x27;</code></td><td><code>&#x27;Three of a Kind&#x27;</code></td><td></td></tr>
+</table>
+<h2 id="t220">Task 220 &middot; Tcl/39 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>def maximize_value(n: int, m: int, item_list: list[list[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    This function calculates the maximum value achievable within a given budget when purchasing a set of items,
+    each with its own price and importance. The value of an item is its price multiplied by its importance.
+    The function uses dynamic programming to solve this variation of the 0/1 knapsack problem.
+
+    Args:
+        n (int): The total money available.
+        m (int): The number of items available for purchase.
+        item_list (list of lists): A list where each element is a list of two integers [price, importance] of an item.
+
+    Returns:
+        int: The maximum total value of the items that can be purchased without exceeding the budget.
+
+    Example usage:
+    &gt;&gt;&gt; maximize_value(1000, 5, [[800, 2], [400, 5], [300, 5], [400, 3], [200, 2]])
+    3900
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check_maximize_value():
+    def assert_equal(actual, expected, message):
+        if actual != expected:
+            raise AssertionError(f&quot;{message}. Expected {expected} but got {actual}&quot;)
+        else:
+            print(f&quot;{message} - Passed&quot;)
+
+    # Test cases
+    assert_equal(maximize_value(1000, 5, [[800, 2], [400, 5], [300, 5], [400, 3], [200, 2]]), 3900, &quot;Test case 1&quot;)
+    assert_equal(maximize_value(500, 3, [[300, 4], [200, 3], [100, 2]]), 1800, &quot;Test case 2&quot;)
+    assert_equal(maximize_value(200, 2, [[100, 1], [50, 2]]), 200, &quot;Test case 3&quot;)
+    assert_equal(maximize_value(700, 4, [[350, 3], [200, 2], [100, 5], [50, 2]]), 2050, &quot;Test case 4&quot;)
+    assert_equal(maximize_value(1500, 6, [[500, 5], [400, 4], [300, 3], [200, 2], [100, 1], [50, 1]]), 5500, &quot;Test case 5&quot;)
+
+check_maximize_value()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>20</td><td><code>maximize_value(100, 3, [[10, 1], [20, 2], [30, 3], [40, 4]])</code></td><td><code>140</code></td><td><code>300</code></td><td></td></tr>
+<tr><td>21</td><td><code>maximize_value(100, 3, [[10, 1], [20, 2], [30, 3], [40, 4], [50, 5]])</code></td><td><code>140</code></td><td><code>420</code></td><td></td></tr>
+</table>
+<h2 id="t30">Task 30 &middot; Common Lisp/17 &middot; 7 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>def segments_intersect(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float):
+    &quot;&quot;&quot;Define a function that accepts 8 real numbers representing the endpoints of two line segments in two-dimensional space. If the line segments do not intersect, return False, or return a tuple representing the x and y coordinates of the intersection point.
+
+    Example:
+    &gt;&gt;&gt; segments_intersect(0, 0, 1, 1, 1, 0, 0, 1)
+    (0.5, 0.5)
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def float_near_equal(a, b, eps=1e-9):
+    return abs(a - b) &lt; eps
+
+def check(candidate):
+    result = candidate(0, 0, 1, 1, 1, 0, 0, 1)
+    assert isinstance(result, tuple) and len(result) == 2
+    x, y = result
+    assert float_near_equal(x, 0.5)
+    assert float_near_equal(y, 0.5)
+    assert candidate(0, 0, 1, 1, 2, 2, 3, 3) is False
+
+def test_check():
+    check(segments_intersect)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>22</td><td><code>segments_intersect(0, 0, 1, 1, -1, -1, 1, 1)</code></td><td><code>False</code></td><td><code>(0, 0)</code></td><td></td></tr>
+<tr><td>23</td><td><code>segments_intersect(0, 0, 1, 1, 1, 1, 2, 2)</code></td><td><code>False</code></td><td><code>(1, 1)</code></td><td></td></tr>
+<tr><td>24</td><td><code>segments_intersect(0, 0, 1, 1, 0.5, 0.5, 1.5, 1.5)</code></td><td><code>False</code></td><td><code>(1, 1)</code></td><td></td></tr>
+<tr><td>25</td><td><code>segments_intersect(0, 0, 1, 1, 0, 0, 1, 1)</code></td><td><code>False</code></td><td><code>(0, 0)</code></td><td></td></tr>
+<tr><td>26</td><td><code>segments_intersect(0, 0, 1, 1, 0, 0, 0, 1)</code></td><td><code>False</code></td><td><code>(0.0, 0.0)</code></td><td></td></tr>
+<tr><td>27</td><td><code>segments_intersect(0, 0, 1, 1, 1, 0, 0, 0)</code></td><td><code>False</code></td><td><code>(0.0, 0.0)</code></td><td></td></tr>
+<tr><td>28</td><td><code>segments_intersect(0, 0, 1, 1, 0, 0, 0, 0)</code></td><td><code>False</code></td><td><code>(0, 0)</code></td><td></td></tr>
+</table>
+<h2 id="t45">Task 45 &middot; Elixir/11 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>from typing import List, Tuple
+
+def find_indices(nums: List[int], target: int) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;
+    Find two numbers in the list `nums` that add up to the target value `target`
+    and return their indices.
+    The function iterates through the list, keeping track of each number&#x27;s complement
+    (target - nums[i]) and its index. If a number exists in the dictionary, it means its complement
+    was already seen, and we found a pair that adds up to the target.
+
+    Example:
+    &gt;&gt;&gt; find_indices([2, 7, 11, 15], 9)
+    (0, 1)
+    &gt;&gt;&gt; find_indices([3, 2, 4], 6)
+    (1, 2)
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate([2, 7, 11, 15], 9) == (0, 1)
+    assert candidate([3, 2, 4], 6) == (1, 2)
+    assert candidate([3, 3], 6) == (0, 1)
+
+def test_check():
+    check(find_indices)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>29</td><td><code>find_indices([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 40)</code></td><td><code>(-1, -1)</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+<tr><td>30</td><td><code>find_indices([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 1)</code></td><td><code>(-1, -1)</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+</table>
+<h2 id="t79">Task 79 &middot; Fortran/49 &middot; 4 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>from typing import List, Tuple
+
+def find_missing_and_duplicate_ids(ids: List[int]) -&gt; Tuple[int, int]:
+    &quot;&quot;&quot;
+    This function finds the missing (discontinuous) and duplicate ID in a sequence of ticket IDs.
+    It takes a list of IDs as input, and returns both the missing and duplicate ID.
+
+    Arguments:
+    - ids: A list of integers representing the ticket IDs.
+
+    Returns:
+    - missing_id: The ID that is missing in the sequence.
+    - duplicate_id: The ID that appears more than once in the sequence.
+
+    Example:
+    &gt;&gt;&gt; find_missing_and_duplicate_ids([5, 6, 8, 11, 9, 10, 12, 9])
+    (7, 9)
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    # Test Case 1
+    result = candidate([5, 6, 8, 11, 9, 10, 12, 9])
+    assert result == (7, 9), f&quot;Expected (7, 9), got {result}&quot;
+
+    # Test Case 2
+    result = candidate([1, 1, 2, 4])
+    assert result == (3, 1), f&quot;Expected (3, 1), got {result}&quot;
+
+def test_check():
+    check(find_missing_and_duplicate_ids)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>31</td><td><code>find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10])</code></td><td><code>(11, 5)</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+<tr><td>32</td><td><code>find_missing_and_duplicate_ids([10, 11, 12, 13, 14, 15, 16, 16, 17, 18, 19, 20])</code></td><td><code>(21, 16)</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+<tr><td>33</td><td><code>find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15, 16, 17, 18, 19, 20])</code></td><td><code>(21, 15)</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+<tr><td>34</td><td><code>find_missing_and_duplicate_ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 23, 24, 25, 26, 27, 28, 29, 30])</code></td><td><code>(31, 23)</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+</table>
+<h2 id="t122">Task 122 &middot; Kotlin/35 &middot; 1 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>4</b></p>
+<h4>Description</h4><pre>from datetime import date
+
+def days_between_dates(start_year: int, start_month: int, start_day: int, end_year: int, end_month: int, end_day: int) -&gt; int:
+    &quot;&quot;&quot;
+    Calculates the number of days between two given dates.
+    The dates are provided as year, month, and day.
+    Accounts for leap years in the calculation.
+
+    Example:
+    &gt;&gt;&gt; days_between_dates(2008, 1, 1, 2009, 1, 1)
+    366
+    &gt;&gt;&gt; days_between_dates(2010, 1, 1, 2010, 1, 3)
+    2
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(2008, 1, 1, 2009, 1, 1) == 366
+    assert candidate(2010, 1, 1, 2010, 1, 3) == 2
+    assert candidate(2020, 5, 15, 2020, 5, 20) == 5
+    assert candidate(2019, 12, 31, 2020, 1, 1) == 1
+
+def test_check():
+    check(days_between_dates)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>35</td><td><code>days_between_dates(2000, 1, 1, 1999, 12, 31)</code></td><td><code>1</code></td><td><code>-1</code></td><td></td></tr>
+</table>
+<h2 id="t151">Task 151 &middot; Python/20 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>3</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def polynomial_to_string(n: int, coeffs: List[int]) -&gt; str:
+    &quot;&quot;&quot;
+    Converts a list of polynomial coefficients into a formatted string representation.
+
+    The function takes in the highest degree `n` of the polynomial and a list of coefficients `coeffs`,
+    which are ordered from the highest degree term to the constant term. It returns a string that
+    represents the polynomial with the following rules:
+    - Terms with a coefficient of zero are omitted.
+    - The sign of each term is determined (+ for positive, - for negative), with no leading &#x27;+&#x27; for the first term.
+    - The absolute value of the coefficient is shown unless it&#x27;s 1 and the term includes the variable `x`.
+    - The variable part is formatted based on its degree; `x^degree` for degree &gt; 1, `x` for degree 1, and
+      nothing for degree 0 (constant term).
+    - Terms are joined without additional spaces, starting with the highest degree term.
+
+    Args:
+        n (int): The highest degree of the polynomial.
+        coeffs (List[int]): A list of coefficients, starting with the coefficient of the highest degree term.
+
+    Returns:
+        str: The string representation of the polynomial.
+
+    Examples:
+        &gt;&gt;&gt; polynomial_to_string(5, [100, -1, 1, -3, 0, 10])
+        &#x27;100x^5-x^4+x^3-3x^2+10&#x27;
+
+        &gt;&gt;&gt; polynomial_to_string(3, [-50, 0, 0, 1])
+        &#x27;-50x^3+1&#x27;
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    test_cases = [
+        (4, [3, -2, 0, 1, -5], &quot;3x^4-2x^3+x-5&quot;),
+        (2, [0, 4, -1], &quot;4x-1&quot;),
+        (0, [7], &quot;7&quot;),
+        (3, [1, -1, 0, 1], &quot;x^3-x^2+1&quot;),
+    ]
+
+    for i, (n, coeffs, expected) in enumerate(test_cases):
+        result = candidate(n, coeffs)
+        assert result == expected, f&quot;Test case {i + 1} failed: expected {expected}, got {result}&quot;
+
+def test_check():
+    check(polynomial_to_string)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>36</td><td><code>polynomial_to_string(2, [0, 0, 0])</code></td><td><code>&#x27;&#x27;</code></td><td><code>&#x27;0&#x27;</code></td><td></td></tr>
+<tr><td>37</td><td><code>polynomial_to_string(5, [0, 0, 0, 0, 0, 0])</code></td><td><code>&#x27;&#x27;</code></td><td><code>&#x27;0&#x27;</code></td><td></td></tr>
+</table>
+<h2 id="t209">Task 209 &middot; Swift/12 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def most_frequent_target_after_key(nums: List[int], key: int) -&gt; int:
+    &quot;&quot;&quot;
+    Finds the integer &#x27;target&#x27; that most frequently appears immediately after the specified &#x27;key&#x27; in the list &#x27;nums&#x27;.
+
+    &gt;&gt;&gt; most_frequent_target_after_key([1, 2, 1, 2, 3, 1, 2, 3], 1)
+    2 # The number 2 appears twice after 1, more frequently than any other number.
+    &gt;&gt;&gt; most_frequent_target_after_key([1, 1, 1, 2, 2, 2, 1, 3, 3], 1)
+    1 # The number 1 appears once after 1, which is the most frequent.
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate([1, 2, 1, 2, 3, 1, 2, 3], 1) == 2
+    assert candidate([1, 1, 1, 2, 2, 2, 1, 3, 3], 1) == 1
+    assert candidate([1, 2, 3, 1, 2, 3, 1, 2], 2) == 3
+    assert candidate([7, 7, 7, 8, 8, 9, 7, 9, 9], 7) == 7
+    assert candidate([2, 2, 2, 2, 2, 3], 2) == 2
+
+def test_check():
+    check(most_frequent_target_after_key)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>38</td><td><code>most_frequent_target_after_key([], 1)</code></td><td><code>-1</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+<tr><td>39</td><td><code>most_frequent_target_after_key([1], 1)</code></td><td><code>-1</code></td><td><code>EXC:ValueError</code></td><td></td></tr>
+</table>
+<h2 id="t226">Task 226 &middot; Visual Basic/37 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>3</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def move_zeros_to_end(nums: List[int]) -&gt; List[int]:
+    &quot;&quot;&quot;Function to move all zeros in the list to the end
+
+    Examples:
+    &gt;&gt;&gt; nums = [3, 0, 1]
+    &gt;&gt;&gt; move_zeros_to_end(nums)
+    [1, 3, 0]
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(test_procedure):
+    test_list = [0, 1, 0, 3, 12]
+    result = test_procedure(test_list)
+    assert result == [1, 3, 12, 0, 0]
+
+    test_list = [0, 0, 1]
+    result = test_procedure(test_list)
+    assert result == [1, 0, 0]
+
+    print(&quot;MoveZerosToEnd function passed all tests&quot;)
+
+def test_check():
+    check(move_zeros_to_end)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>40</td><td><code>move_zeros_to_end([-1, 0, -2, 0, -3, 0, -4, 0, -5])</code></td><td><code>[-1, -2, -3, -4, -5, 0, 0, 0, 0]</code></td><td><code>[-5, -4, -3, -2, -1, 0, 0, 0, 0]</code></td><td></td></tr>
+<tr><td>41</td><td><code>move_zeros_to_end([5, 4, 3, 2, 1, 0])</code></td><td><code>[5, 4, 3, 2, 1, 0]</code></td><td><code>[1, 2, 3, 4, 5, 0]</code></td><td></td></tr>
+</table>
+<h2 id="t21">Task 21 &middot; CoffeeScript/7 &middot; 1 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>3</b></p>
+<h4>Description</h4><pre>def find_added_letter(s: str, t: str) -&gt; str:
+    &quot;&quot;&quot;Given two strings s and t, where t is formed by randomly shuffling the characters in s and adding one extra letter at a random position.
+    Find the letter that was added in t.
+
+    Args:
+        s: The original string.
+        t: The shuffled string with one extra letter.
+
+    Returns:
+        The letter that was added in t.
+
+    Examples:
+        &gt;&gt;&gt; find_added_letter(&quot;abcd&quot;, &quot;abcde&quot;)
+        &#x27;e&#x27;
+        &gt;&gt;&gt; find_added_letter(&quot;&quot;, &quot;y&quot;)
+        &#x27;y&#x27;
+
+    Constraints:
+        0 &lt;= len(s) &lt;= 1000
+        len(t) == len(s) + 1
+        s and t contain only lowercase letters.
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(&quot;abcd&quot;, &quot;abcde&quot;) == &quot;e&quot;, &#x27;Test Case 1 Failed&#x27;
+    assert candidate(&quot;&quot;, &quot;y&quot;) == &quot;y&quot;, &#x27;Test Case 2 Failed&#x27;
+    assert candidate(&quot;hello&quot;, &quot;hlello&quot;) == &quot;l&quot;, &#x27;Test Case 3 Failed&#x27;
+
+def test_check():
+    check(find_added_letter)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>42</td><td><code>find_added_letter(&#x27;world&#x27;, &#x27;wrold&#x27;)</code></td><td><code>None</code></td><td><code>&#x27;\x00&#x27;</code></td><td></td></tr>
+</table>
+<h2 id="t68">Task 68 &middot; F#/34 &middot; 1 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>def final_position(commands: str, time: int) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;
+    Calculates the final position of a robot after executing a given command string for a specified duration.
+    The command string consists of characters &#x27;E&#x27;, &#x27;S&#x27;, &#x27;W&#x27;, &#x27;N&#x27;, representing movements east, south, west, and north, respectively.
+    The robot repeats the command string from the beginning if it reaches the end before the time is up.
+
+    Examples:
+    &gt;&gt;&gt; final_position(&quot;ENWS&quot;, 5)
+    (1, 0)
+    (Moves: E -&gt; N -&gt; W -&gt; S -&gt; E)
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(&quot;ENWS&quot;, 5) == (1, 0), &quot;Test Case 1 failed&quot;
+    assert candidate(&quot;NNSS&quot;, 3) == (0, 1), &quot;Test Case 2 failed&quot;
+    assert candidate(&quot;SWNE&quot;, 4) == (0, 0), &quot;Test Case 3 failed&quot;
+    assert candidate(&quot;EESSWWNN&quot;, 8) == (0, 0), &quot;Test Case 4 failed&quot;
+    assert candidate(&quot;W&quot;, 10) == (-10, 0), &quot;Test Case 5 failed&quot;
+    assert candidate(&quot;NESW&quot;, 2) == (1, 1), &quot;Test Case 6 failed&quot;
+    assert candidate(&quot;SSSEEE&quot;, 6) == (3, -3), &quot;Test Case 7 failed&quot;
+
+def test_check():
+    check(final_position)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>43</td><td><code>final_position(&#x27;&#x27;, 0)</code></td><td><code>(0, 0)</code></td><td><code>EXC:ZeroDivisionError</code></td><td></td></tr>
+</table>
+<h2 id="t71">Task 71 &middot; F#/39 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>3</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def maximum_minimum_distance(stalls: List[int], cows: int) -&gt; int:
+    &quot;&quot;&quot;
+    Determines the largest minimum distance between any two cows in a given set of stalls.
+
+    Parameters:
+    stalls - A list of integers representing the coordinates of the stalls.
+    cows - An integer representing the number of cows to be placed in the stalls.
+
+    The function finds the largest minimum distance that can be maintained between any two cows,
+    given the constraints of the stall positions.
+
+    Example:
+    &gt;&gt;&gt; maximum_minimum_distance([1, 2, 4, 8, 9], 3)
+    3
+    &gt;&gt;&gt; maximum_minimum_distance([1, 3, 5, 7, 9, 11], 4)
+    2
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    if candidate([1, 2, 4, 8, 9], 3) != 3:
+        raise AssertionError(&quot;Test Case 1 failed&quot;)
+    if candidate([1, 3, 5, 7, 9, 11], 4) != 2:
+        raise AssertionError(&quot;Test Case 2 failed&quot;)
+    if candidate([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5) != 2:
+        raise AssertionError(&quot;Test Case 3 failed&quot;)
+    if candidate([10, 20, 30, 40, 50], 2) != 40:
+        raise AssertionError(&quot;Test Case 4 failed&quot;)
+    if candidate([5, 15, 25, 35, 45, 55, 65, 75, 85, 95], 3) != 40:
+        raise AssertionError(&quot;Test Case 5 failed&quot;)
+
+def test_check():
+    check(maximum_minimum_distance)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>44</td><td><code>maximum_minimum_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 1)</code></td><td><code>19</code></td><td><code>0</code></td><td></td></tr>
+<tr><td>45</td><td><code>maximum_minimum_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 0)</code></td><td><code>19</code></td><td><code>0</code></td><td></td></tr>
+</table>
+<h2 id="t139">Task 139 &middot; Perl/24 &middot; 1 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def remaining_trees(road_length: int, regions: List[List[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    Given the length of a road and a list of regions where trees need to be removed, 
+    this function calculates the number of trees remaining on the road after the removal.
+    Each region is represented by a pair of integers indicating the start and end points.
+    The road is represented as a number line with trees at every integer point.
+    The function returns the number of trees remaining after the removal.
+    &gt;&gt;&gt; remaining_trees(1000, [[200, 300], [400, 500], [600, 700]])
+    698
+    &gt;&gt;&gt; remaining_trees(500, [[100, 200], [300, 400]])
+    299
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(1000, [[200, 300], [400, 500], [600, 700]]) == 698
+    assert candidate(500, [[100, 200], [300, 400]]) == 299
+    assert candidate(100, [[20, 30], [40, 50], [60, 70]]) == 68
+    assert candidate(50, [[10, 20], [30, 40]]) == 29
+    assert candidate(1000, [[200, 300], [400, 500], [600, 700], [800, 900]]) == 597
+    print(&quot;All tests passed&quot;)
+
+check(remaining_trees)</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>46</td><td><code>remaining_trees(100, [[0, 100], [100, 200]])</code></td><td><code>0</code></td><td><code>-100</code></td><td></td></tr>
+</table>
+<h2 id="t159">Task 159 &middot; R/16 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>1</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def maximize_shortest_hop(L: int, N: int, M: int, distances: List[int]) -&gt; int:
+    &quot;&quot;&quot;
+    This function `maximize_shortest_hop` is designed to determine the maximum possible minimum distance for a series of hops across a river, given a set of stones and the option to remove some of them. The river has stones placed at various distances from the start, and the goal is to ensure that the smallest hop distance between any two stones (including start and end) is as large as possible after removing up to M stones.
+
+    Args:
+        L: The total length of the river (an integer).
+        N: The number of stones in the river (an integer).
+        M: The maximum number of stones that can be removed (an integer).
+        distances: A list of integers representing the distances of each stone from the start.
+
+    Returns:
+        An integer representing the longest possible minimum distance between any two stones after removing up to M stones.
+
+    Examples:
+        &gt;&gt;&gt; maximize_shortest_hop(25, 5, 2, [2, 11, 14, 17, 21])
+        4
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(25, 5, 2, [2, 11, 14, 17, 21]) == 4
+    assert candidate(100, 10, 3, [5, 15, 20, 30, 40, 50, 60, 70, 80, 90]) == 10
+    assert candidate(50, 4, 1, [10, 20, 30, 40]) == 10
+    assert candidate(30, 3, 1, [5, 15, 25]) == 5
+    assert candidate(200, 8, 3, [20, 40, 60, 80, 120, 140, 160, 180]) == 20
+
+def test_check():
+    check(maximize_shortest_hop)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>47</td><td><code>maximize_shortest_hop(30, 6, 2, [5, 10, 15, 20, 25, 30])</code></td><td><code>5</code></td><td><code>0</code></td><td></td></tr>
+<tr><td>48</td><td><code>maximize_shortest_hop(10, 5, 2, [1, 3, 5, 7, 9])</code></td><td><code>2</code></td><td><code>1</code></td><td></td></tr>
+</table>
+<h2 id="t194">Task 194 &middot; Scheme/6 &middot; 5 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>2</b></p>
+<h4>Description</h4><pre>def length_of_last_word(s: str) -&gt; int:
+    &quot;&quot;&quot;
+    Returns the length of the last word in a string &#x27;s&#x27;.
+    A word is defined as a maximum substring consisting only of letters and not containing any space characters.
+    Examples:
+    &gt;&gt;&gt; length_of_last_word(&quot;Hello World&quot;)
+    5
+    &gt;&gt;&gt; length_of_last_word(&quot; fly me to the moon &quot;)
+    4
+    &gt;&gt;&gt; length_of_last_word(&quot;luffy is still joyboy&quot;)
+    6
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate(&quot;Hello World&quot;) == 5
+    assert candidate(&quot; fly me to the moon &quot;) == 4
+    assert candidate(&quot;luffy is still joyboy&quot;) == 6
+    assert candidate(&quot;single&quot;) == 6
+    assert candidate(&quot; &quot;) == 0
+    assert candidate(&quot;&quot;) == 0
+
+def test_check():
+    check(length_of_last_word)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>49</td><td><code>length_of_last_word(&#x27;a1b2c3&#x27;)</code></td><td><code>6</code></td><td><code>3</code></td><td></td></tr>
+<tr><td>50</td><td><code>length_of_last_word(&#x27;hello world!&#x27;)</code></td><td><code>6</code></td><td><code>5</code></td><td></td></tr>
+<tr><td>51</td><td><code>length_of_last_word(&#x27;hello-world&#x27;)</code></td><td><code>11</code></td><td><code>10</code></td><td></td></tr>
+<tr><td>52</td><td><code>length_of_last_word(&#x27;hello123&#x27;)</code></td><td><code>8</code></td><td><code>5</code></td><td></td></tr>
+<tr><td>53</td><td><code>length_of_last_word(&#x27;hello world 123&#x27;)</code></td><td><code>3</code></td><td><code>0</code></td><td></td></tr>
+</table>
+<h2 id="t216">Task 216 &middot; Tcl/21 &middot; 2 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>1</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def find_max_population_year(logs: List[List[int]]) -&gt; int:
+    &quot;&quot;&quot;
+    This function finds the earliest year with the highest population.
+    Each element in &#x27;logs&#x27; is a two-element list [birth, death] representing
+    the birth and death years of a person.
+    A person is counted in the population for each year from their birth year
+    up to the year before their death.
+    &gt;&gt;&gt; find_max_population_year([[1900, 1950], [1940, 2000], [1950, 2000]])
+    1940
+    &gt;&gt;&gt; find_max_population_year([[2000, 2010], [1975, 2005], [1975, 2003]])
+    2000
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate([[1900, 1950], [1940, 2000], [1950, 2000]]) == 1940, &quot;Test case 1 Failed&quot;
+    assert candidate([[2000, 2010], [1975, 2005], [1975, 2003]]) == 2000, &quot;Test case 2 Failed&quot;
+    assert candidate([[1990, 1995], [1995, 2000], [2000, 2005]]) == 1990, &quot;Test case 3 Failed&quot;
+    assert candidate([[1800, 1801], [1800, 1802], [1801, 1802]]) == 1800, &quot;Test case 4 Failed&quot;
+    assert candidate([[1950, 1960], [1950, 1960], [1950, 1960]]) == 1950, &quot;Test case 5 Failed&quot;
+    assert candidate([[1600, 1700], [1601, 1701], [1602, 1702]]) == 1602, &quot;Test case 6 Failed&quot;
+    assert candidate([[2000, 2005], [2001, 2006], [2002, 2007]]) == 2002, &quot;Test case 7 Failed&quot;
+
+def test_check():
+    check(find_max_population_year)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>54</td><td><code>find_max_population_year([])</code></td><td><code>0</code></td><td><code>None</code></td><td></td></tr>
+<tr><td>55</td><td><code>find_max_population_year([[1900, 1900]])</code></td><td><code>1900</code></td><td><code>None</code></td><td></td></tr>
+</table>
+<h2 id="t223">Task 223 &middot; Visual Basic/9 &middot; 6 disputed input(s)</h2>
+<p>Labels in this task that depend on these inputs: <b>1</b></p>
+<h4>Description</h4><pre>from typing import List
+
+def next_greater_element(nums1: List[int], nums2: List[int]) -&gt; List[int]:
+    &quot;&quot;&quot;This function finds the next greater element for each element in nums1 from nums2.
+    For each element x in nums1, the next greater element is the first element greater than x
+    to the right of x in nums2. If no such element exists, the answer is -1.
+
+    Examples:
+    &gt;&gt;&gt; next_greater_element([4,1,2], [1,3,4,2])
+    [-1, 3, -1]
+    &gt;&gt;&gt; next_greater_element([2,4], [1,2,3,4])
+    [3, -1]
+    &quot;&quot;&quot;</pre>
+<details><summary>Official tests (click)</summary><pre>def check(candidate):
+    assert candidate([4, 1, 2], [1, 3, 4, 2]) == [-1, 3, -1]
+    assert candidate([2, 4], [1, 2, 3, 4]) == [3, -1]
+    assert candidate([1, 3], [3, 1]) == [-1, -1]
+    assert candidate([], [1, 2, 3, 4]) == []
+    assert candidate([1, 2], [1, 2, 3]) == [2, 3]
+    print(&quot;Pass&quot;)
+
+def test_check():
+    check(next_greater_element)
+
+test_check()</pre></details>
+<table><tr><th>row</th><th>input</th><th>reference (ours)</th><th>canonical (prof)</th><th>your verdict</th></tr>
+<tr><td>56</td><td><code>next_greater_element([1, 1, 1], [1, 2, 1, 3, 1, 4])</code></td><td><code>[2, 2, 2]</code></td><td><code>[4, 4, 4]</code></td><td></td></tr>
+<tr><td>57</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 1])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[-1, 3, 4, 5, -1]</code></td><td></td></tr>
+<tr><td>58</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 2])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[2, -1, 4, 5, -1]</code></td><td></td></tr>
+<tr><td>59</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 3])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[2, 3, -1, 5, -1]</code></td><td></td></tr>
+<tr><td>60</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 4])</code></td><td><code>[2, 3, 4, 5, -1]</code></td><td><code>[2, 3, 4, -1, -1]</code></td><td></td></tr>
+<tr><td>61</td><td><code>next_greater_element([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])</code></td><td><code>[2, 3, 4, 5, 6]</code></td><td><code>[-1, -1, -1, -1, -1]</code></td><td></td></tr>
+</table>
+</body></html>
