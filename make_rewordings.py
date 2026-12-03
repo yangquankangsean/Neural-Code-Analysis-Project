@@ -10,7 +10,11 @@ Automatic checks (a rewrite that fails one is retried once, then marked failed_c
     numbers    the same numbers appear (constraints such as 0 <= n <= 1000 can't silently change)
     names      every parameter name the original mentions is still mentioned
     reworded   the text really changed (similarity to the original below MAX_SIMILARITY)
-Then two team members check every rewrite for meaning (outputs/rewording_review.html / _sheet.csv).
+Then the meaning is reviewed in two more layers: Gemini, blind (make_rewording_packet.py ->
+outputs/rewording_review_gemini.md, answer saved as outputs/rewording_review_gemini_code.txt), and two
+team members (outputs/rewording_review.html / _sheet.csv). make_final_rewording_review.py combines the
+layers into outputs/rewording_review_final.csv (drop a task if any reviewer says changed_meaning).
+Re-running this script rewrites the review sheet: back up filled-in reviewer columns first.
 
 Usage (from the project folder, venv active):
     python make_rewordings.py --dry-run      # no API calls: shows one prompt and the estimated cost
