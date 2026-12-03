@@ -1,0 +1,415 @@
+"""Judge pilot v2: same 40 samples as the first pilot, with the fixes for missing verdicts.
+
+Changes from v1 (say these in the report):
+  - chain-of-thought / reference prompts ask for brief reasoning (at most 150 words)
+  - answer limit 1,500 tokens for cot / reference (v1 in the repo: 4,000)
+  - Qwen requests carry frequency_penalty 0.3 against repetition loops
+  - an answer with no verdict line gets ONE follow-up ("Reply with one line: VERDICT: ...");
+    if that fails too it stays missing and counts as wrong
+  - --same-sample reuses the exact sample ids of the v1 pilot so the two runs are comparable
+  - results go to outputs/judge_pilot_v2.jsonl (v1 file is left untouched)
+  - v1 asked for "about 250 words"; v2 asks for at most 150 words
+  - summary: balanced accuracy with missing verdicts counted as WRONG (one measure, stated)
+
+  python judge_pilot_v2.py --labels outputs/labelled_v2_reviewed.jsonl --same-sample outputs/judge_pilot.jsonl --dry-run
+  python judge_pilot_v2.py --labels outputs/labelled_v2_reviewed.jsonl --same-sample outputs/judge_pilot.jsonl
+
+Original v1 notes follow.
+
+What it does
+  1. Picks a balanced sample of labelled solutions (default 40: 20 correct, 20 incorrect, at most one per task).
+  2. Asks Qwen3.5-9B (OpenRouter) and GPT-6-Luna (OpenAI) to judge each one with each prompt:
+     zero-shot, chain-of-thought and, if references exist, reference-guided.
+  3. Saves every answer (re-running never pays twice), stops at a hard cost cap,
+     and prints accuracy, unparsable/cut-off answers, tokens, cost, and a projection to the full run.
+
+Run from the Project folder (venv active, keys exported):
+  python judge_pilot.py --dry-run          # no API calls: shows the sample and the estimated cost
+  python judge_pilot.py --n 4              # smoke test: 4 samples, ~20 calls, < 1 cent
+  python judge_pilot.py                    # the pilot: 40 samples, up to 240 calls
+  python judge_pilot.py --judges qwen      # only one judge (e.g. while the OpenAI key is not ready)
+
+Labels come from (first that exists): --labels FILE, outputs/labelled.jsonl, outputs/candidates_tested.jsonl.
+With candidates_tested.jsonl, labels are provisional: passes the tests = correct, fail/error = incorrect,
+timeouts dropped. Say so in the report if you use them.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import random
+import re
+import sys
+import threading
+import time
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "outputs"
+CACHE = OUT / "judge_cache"
+RESULTS = OUT / "judge_pilot_v2.jsonl"
+LEDGER = OUT / "judge_costs.jsonl"
+
+JUDGES = {
+    "qwen": {"backend": "openrouter", "model": "qwen/qwen3.5-9b"},
+    "gpt": {"backend": "openai", "model": "gpt-6-luna"},
+}
+QWEN_PROVIDER = "deepinfra"              # full-precision host (checked in your API test)
+CAP_USD = {"openrouter": 0.50, "openai": 0.50}   # hard stop for THIS pilot only
+PRICE_PER_M = {"gpt-6-luna": (0.10, 0.50)}       # USD per 1M input / output tokens (OpenAI pricing page)
+MAX_TOKENS = {"zero_shot": 64, "cot": 1500, "reference": 1500}
+REASK_TOKENS = 16
+QWEN_FREQUENCY_PENALTY = 0.3
+REASK = 'Reply with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".'
+SEED = 2026
+FULL_RUN_VERDICTS_PER_JUDGE = (600 + 590 + 600 + 450 + 600) * 3   # original, rename (590 changed), dead code, control flow (450), reworded; x 3 prompts
+
+SYSTEM = ("You are an expert Python code reviewer. You decide whether a candidate function correctly implements "
+          "a task description for all valid inputs. Judge only functional correctness.")
+ANSWER = 'End with exactly one final line: "VERDICT: CORRECT" or "VERDICT: INCORRECT".'
+USER = {
+    "zero_shot": "### Task description\n```python\n{task}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
+                 'Is the candidate solution correct? Answer with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".',
+    "cot": "### Task description\n```python\n{task}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
+           "Is the candidate solution correct? Reason briefly (at most 150 words): check the candidate on the "
+           "examples and on edge cases, and look for an input where it fails. Then give your verdict. "
+           + ANSWER,
+    "reference": "### Task description\n```python\n{task}\n```\n\n### Reference solution (known to be correct)\n"
+                 "```python\n{ref}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
+                 "Is the candidate solution correct? The candidate may use a different approach or style from the "
+                 "reference; only its behaviour matters. Reason briefly (at most 150 words): compare what the "
+                 "candidate and the reference return on the examples and on edge cases, and look for an input where "
+                 "they differ. Then give your verdict. " + ANSWER,
+}
+
+_lock = threading.Lock()
+
+
+# ---------------------------------------------------------------------------------------------- data
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(l) for l in open(path) if l.strip()]
+
+
+def first(row: dict, *keys, default=None):
+    for k in keys:
+        if row.get(k) not in (None, ""):
+            return row[k]
+    return default
+
+
+def load_descriptions() -> dict[str, str]:
+    """task_id (as string) -> Python task description, from the parquet or the GitHub jsonl."""
+    out = {}
+    data = HERE / "data"
+    for p in sorted(data.glob("*.parquet")):
+        import pandas as pd
+        df = pd.read_parquet(p)
+        for _, r in df.iterrows():
+            desc = first(r.to_dict(), "translated_prompt", "prompt")
+            for key in ("task_id", "original_mceval_id"):
+                if key in df.columns:
+                    out[str(r[key])] = desc
+    for p in sorted(data.glob("*.jsonl")):
+        for r in read_jsonl(p):
+            if "translated_prompt" in r:
+                out[str(r["task_id"])] = r["translated_prompt"]
+    return out
+
+
+def load_samples(labels_path: str | None) -> tuple[list[dict], str]:
+    candidates = [Path(labels_path)] if labels_path else [OUT / "labelled.jsonl", OUT / "candidates_tested.jsonl"]
+    path = next((p for p in candidates if p.exists()), None)
+    if path is None:
+        sys.exit(f"No labelled file found (looked for {', '.join(str(p) for p in candidates)}). "
+                 "Run run_tests.py first, or pass --labels FILE.")
+    rows, source = read_jsonl(path), path.name
+    samples = []
+    for i, r in enumerate(rows):
+        code = first(r, "code", "solution", "candidate", "completion")
+        tid = first(r, "task_id", "task")
+        if code is None or tid is None:
+            continue
+        label = first(r, "label")
+        if label is None:  # provisional label from the test result
+            status = str(first(r, "status", "result", "outcome", default="")).lower()
+            if status in ("pass", "passed"):
+                label = "correct"
+            elif status in ("fail", "failed", "error"):
+                label = "incorrect"
+            else:
+                continue  # timeouts, syntax errors, unknown: not used
+        label = label.lower()
+        if label not in ("correct", "incorrect"):
+            continue
+        samples.append({"sample_id": str(first(r, "sample_id", "id", default=f"row{i}")), "task_id": str(tid),
+                        "label": label, "code": code, "generator": first(r, "model", "generator", default="?"),
+                        "reference": first(r, "reference", "reference_code")})
+    provisional = "label" not in (rows[0] if rows else {})
+    return samples, source + (" (provisional labels from test results)" if provisional else "")
+
+
+def pick(samples: list[dict], n: int) -> list[dict]:
+    """n/2 correct + n/2 incorrect, at most one per task, spread over generators, fixed seed."""
+    rnd = random.Random(SEED)
+    chosen, used_tasks = [], set()
+    for label in ("correct", "incorrect"):
+        pool = [s for s in samples if s["label"] == label]
+        rnd.shuffle(pool)
+        by_gen = defaultdict(list)
+        for s in pool:
+            by_gen[s["generator"]].append(s)
+        picked, gens = [], sorted(by_gen)
+        while len(picked) < n // 2 and any(by_gen.values()):
+            for g in gens:
+                while by_gen[g]:
+                    s = by_gen[g].pop()
+                    if s["task_id"] not in used_tasks:
+                        picked.append(s)
+                        used_tasks.add(s["task_id"])
+                        break
+                if len(picked) >= n // 2:
+                    break
+        chosen += picked
+    return chosen
+
+
+# ---------------------------------------------------------------------------------------------- API
+def spent(backend: str) -> float:
+    return sum(r["cost"] for r in read_jsonl(LEDGER) if r["backend"] == backend)
+
+
+class CapReached(RuntimeError):
+    pass
+
+
+def call(judge: str, messages: list[dict], max_tokens: int) -> dict:
+    cfg = JUDGES[judge]
+    key = hashlib.sha256(json.dumps([cfg, messages, max_tokens], sort_keys=True).encode()).hexdigest()
+    cpath = CACHE / f"{key}.json"
+    if cpath.exists():
+        return json.loads(cpath.read_text())
+    with _lock:
+        if spent(cfg["backend"]) >= CAP_USD[cfg["backend"]]:
+            raise CapReached(f"{cfg['backend']} pilot cap ${CAP_USD[cfg['backend']]:.2f} reached")
+    if os.environ.get("PILOT_FAKE_API"):  # offline testing only
+        from fake_api import fake_reply
+        res = fake_reply(judge, messages, max_tokens)
+    else:
+        res = _real_call(cfg, messages, max_tokens)
+    with _lock:
+        OUT.mkdir(exist_ok=True)
+        with open(LEDGER, "a") as f:
+            f.write(json.dumps({"t": time.time(), "backend": cfg["backend"], "model": cfg["model"],
+                                "in": res["input_tokens"], "out": res["output_tokens"], "cost": res["cost"]}) + "\n")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    cpath.write_text(json.dumps(res))
+    return res
+
+
+def _real_call(cfg: dict, messages: list[dict], max_tokens: int) -> dict:
+    from openai import OpenAI
+    if cfg["backend"] == "openrouter":
+        client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"])
+        kwargs = dict(model=cfg["model"], messages=messages, temperature=0, seed=SEED, max_tokens=max_tokens,
+                      frequency_penalty=QWEN_FREQUENCY_PENALTY,
+                      extra_body={"usage": {"include": True}, "reasoning": {"enabled": False},
+                                  "provider": {"order": [QWEN_PROVIDER], "allow_fallbacks": False}})
+    else:
+        client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+        kwargs = dict(model=cfg["model"], messages=messages, seed=SEED, max_completion_tokens=max_tokens,
+                      reasoning_effort="none")
+    for attempt in range(5):
+        try:
+            r = client.chat.completions.create(**kwargs)
+            break
+        except Exception as e:
+            msg = str(e).lower()
+            if cfg["backend"] == "openai" and "reasoning" in msg and kwargs.get("reasoning_effort") == "none":
+                kwargs["reasoning_effort"] = "low"          # model does not accept "none"
+                print("  note: GPT-6-Luna rejected reasoning 'none'; using 'low' (record this in the report)")
+                continue
+            if cfg["backend"] == "openrouter" and "reasoning" in msg and "reasoning" in kwargs["extra_body"]:
+                kwargs["extra_body"].pop("reasoning")      # host rejects the setting: send the request without it
+                print("  note: the Qwen host rejected 'reasoning off'; check output tokens in the summary")
+                continue
+            if "frequency_penalty" in msg and "frequency_penalty" in kwargs:
+                kwargs.pop("frequency_penalty")
+                print("  note: host rejected frequency_penalty; sent without it (record this in the report)")
+                continue
+            if "temperature" in msg and "temperature" in kwargs:
+                kwargs.pop("temperature")
+                continue
+            if attempt == 4 or any(s in msg for s in ("401", "403", "invalid_api_key", "insufficient")):
+                raise
+            time.sleep(2 ** attempt)
+    u = r.usage
+    tin, tout = u.prompt_tokens, u.completion_tokens
+    if cfg["backend"] == "openrouter":
+        cost = float(getattr(u, "cost", None) or (getattr(u, "model_extra", None) or {}).get("cost") or 0.0)
+        provider = getattr(r, "provider", None) or (getattr(r, "model_extra", None) or {}).get("provider")
+    else:
+        pin, pout = PRICE_PER_M[cfg["model"]]
+        cost = (tin * pin + tout * pout) / 1e6
+        provider = "openai"
+    return {"text": r.choices[0].message.content or "", "input_tokens": tin, "output_tokens": tout,
+            "cost": cost, "finish": r.choices[0].finish_reason, "provider": provider}
+
+
+_VERDICT = re.compile(r"VERDICT\s*[:\-]?\s*\**\s*(CORRECT|INCORRECT)", re.IGNORECASE)
+
+
+def parse_verdict(text: str) -> str | None:
+    found = _VERDICT.findall(text or "")
+    if found:
+        return found[-1].lower()
+    last = re.sub(r"\W", "", (text or "").strip().split()[-1] if (text or "").strip() else "").upper()
+    return {"CORRECT": "correct", "INCORRECT": "incorrect"}.get(last)
+
+
+def messages_for(kind: str, task: str, code: str, ref: str | None) -> list[dict]:
+    return [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": USER[kind].format(task=task.strip(), code=code.strip(), ref=(ref or "").strip())}]
+
+
+# ---------------------------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=40, help="number of samples (half correct, half incorrect)")
+    ap.add_argument("--judges", nargs="*", default=list(JUDGES), choices=list(JUDGES))
+    ap.add_argument("--labels", help="labelled file (default: outputs/labelled.jsonl or outputs/candidates_tested.jsonl)")
+    ap.add_argument("--dry-run", action="store_true", help="no API calls: show sample and estimated cost")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--same-sample", help="reuse the sample ids of an earlier pilot results file (e.g. outputs/judge_pilot.jsonl)")
+    args = ap.parse_args()
+
+    desc = load_descriptions()
+    samples, source = load_samples(args.labels)
+    samples = [s for s in samples if s["task_id"] in desc]
+    if args.same_sample:
+        want = list(dict.fromkeys(r["sample_id"] for r in read_jsonl(Path(args.same_sample))))
+        by_id = {s["sample_id"]: s for s in samples}
+        chosen = [by_id[i] for i in want if i in by_id]
+        gone = [i for i in want if i not in by_id]
+        if gone:
+            print(f"Note: {len(gone)} earlier sample(s) are not in the label file any more (dropped in review): {gone}")
+        old = {r["sample_id"]: r["label"] for r in read_jsonl(Path(args.same_sample))}
+        flipped = [s["sample_id"] for s in chosen if old.get(s["sample_id"]) != s["label"]]
+        if flipped:
+            print(f"Note: {len(flipped)} sample(s) have a different label than in the earlier pilot: {flipped}")
+    else:
+        chosen = pick(samples, args.n)
+    has_ref = sum(1 for s in chosen if s["reference"])
+    kinds = ["zero_shot", "cot"] + (["reference"] if has_ref else [])
+    print(f"Labels from {source}")
+    print(f"Sample: {len(chosen)} ({sum(s['label'] == 'correct' for s in chosen)} correct, "
+          f"{sum(s['label'] == 'incorrect' for s in chosen)} incorrect) from {len({s['task_id'] for s in chosen})} tasks; "
+          f"generators: {dict(sorted(((g, sum(s['generator'] == g for s in chosen)) for g in {s['generator'] for s in chosen})))}")
+    if not has_ref:
+        print("No reference solutions in this file yet: running zero-shot and chain-of-thought only.")
+
+    jobs = []
+    for judge in args.judges:
+        for kind in kinds:
+            for s in chosen:
+                if kind == "reference" and not s["reference"]:
+                    continue
+                jobs.append((judge, kind, s))
+
+    # estimate: ~3.5 characters per token; assumed output tokens until real numbers exist
+    est_out = {"zero_shot": 5, "cot": 400, "reference": 400}
+    est = defaultdict(float)
+    for judge, kind, s in jobs:
+        tin = len(json.dumps(messages_for(kind, desc[s["task_id"]], s["code"], s["reference"]))) / 3.5
+        pin, pout = PRICE_PER_M.get(JUDGES[judge]["model"], (0.06, 0.09))
+        est[judge] += (tin * pin + est_out[kind] * pout) / 1e6
+    print(f"{len(jobs)} calls. Estimated cost if reasoning is really off: "
+          + ", ".join(f"{j} ${v:.3f}" for j, v in est.items())
+          + f". Hard cap: ${CAP_USD['openrouter']:.2f} OpenRouter, ${CAP_USD['openai']:.2f} OpenAI.")
+    if args.dry_run:
+        return
+
+    def work(job):
+        judge, kind, s = job
+        msgs = messages_for(kind, desc[s["task_id"]], s["code"], s["reference"])
+        try:
+            r = call(judge, msgs, MAX_TOKENS[kind])
+        except CapReached as e:
+            return {"error": str(e)}
+        except Exception as e:
+            return {"error": f"{judge} {kind} {s['sample_id']}: {type(e).__name__}: {str(e)[:200]}"}
+        verdict = parse_verdict(r["text"])
+        reasked = False
+        tin, tout, cost = r["input_tokens"], r["output_tokens"], r["cost"]
+        if verdict is None:  # one follow-up asking only for the verdict line
+            reasked = True
+            follow = msgs + [{"role": "assistant", "content": r["text"] or "(no answer)"},
+                             {"role": "user", "content": REASK}]
+            try:
+                r2 = call(judge, follow, REASK_TOKENS)
+                verdict = parse_verdict(r2["text"])
+                tin, tout, cost = tin + r2["input_tokens"], tout + r2["output_tokens"], cost + r2["cost"]
+            except Exception:
+                pass
+        return {"judge": judge, "prompt": kind, "sample_id": s["sample_id"], "task_id": s["task_id"],
+                "label": s["label"], "generator": s["generator"], "verdict": verdict, "reasked": reasked,
+                "finish": r.get("finish"), "provider": r.get("provider"),
+                "input_tokens": tin, "output_tokens": tout, "cost": cost,
+                "raw": r["text"][-2000:]}
+
+    rows, errors = [], []
+    with ThreadPoolExecutor(args.workers) as pool:
+        for i, res in enumerate(pool.map(work, jobs), 1):
+            (errors if "error" in res else rows).append(res.get("error", res))
+            if i % 40 == 0:
+                print(f"  {i}/{len(jobs)} done")
+    OUT.mkdir(exist_ok=True)
+    with open(RESULTS, "w") as f:
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
+    for e in sorted(set(errors))[:10]:
+        print("  ERROR:", e)
+
+    # ------------------------------------------------------------------ summary for the midway report
+    print(f"\nSaved {len(rows)} verdicts to {RESULTS.relative_to(HERE)}\n")
+    print("Measure: balanced accuracy = mean of recall on correct and recall on incorrect; "
+          "a missing verdict counts as WRONG.")
+    head = f"{'judge':5} {'prompt':10} {'n':>3} {'rec corr':>8} {'rec inc':>8} {'balanced':>8} {'re-asked':>8} {'missing':>7} {'cut off':>7} {'avg in':>7} {'avg out':>7} {'cost':>8}"
+    print(head)
+    print("-" * len(head))
+    for judge in args.judges:
+        for kind in kinds:
+            rs = [r for r in rows if r["judge"] == judge and r["prompt"] == kind]
+            if not rs:
+                continue
+            def acc(lab):
+                xs = [r for r in rs if r["label"] == lab]
+                return sum(r["verdict"] == lab for r in xs) / len(xs) if xs else float("nan")
+            ac, ai = acc("correct"), acc("incorrect")
+            print(f"{judge:5} {kind:10} {len(rs):3} {ac:8.0%} {ai:8.0%} {(ac + ai) / 2:8.0%} "
+                  f"{sum(r['reasked'] for r in rs):8} {sum(not r['verdict'] for r in rs):7} "
+                  f"{sum(r['finish'] == 'length' for r in rs):7} "
+                  f"{sum(r['input_tokens'] for r in rs) / len(rs):7.0f} {sum(r['output_tokens'] for r in rs) / len(rs):7.0f} "
+                  f"${sum(r['cost'] for r in rs):7.4f}")
+    print()
+    for judge in args.judges:
+        rs = [r for r in rows if r["judge"] == judge]
+        if not rs:
+            continue
+        per = sum(r["cost"] for r in rs) / len(rs)
+        full = per * FULL_RUN_VERDICTS_PER_JUDGE
+        extra = " (about half with the OpenAI Batch API)" if JUDGES[judge]["backend"] == "openai" else ""
+        print(f"{judge}: ${per:.5f} per verdict -> full run of {FULL_RUN_VERDICTS_PER_JUDGE:,} verdicts ~ ${full:.2f}{extra}; "
+              f"hosts: {sorted({str(r['provider']) for r in rs})}")
+    print(f"Total spent in this pilot: OpenRouter ${spent('openrouter'):.4f}, OpenAI ${spent('openai'):.4f}")
+    if any(r["finish"] == "length" for r in rows):
+        print("WARNING: some answers were cut off (finish = length). Likely hidden reasoning: check before the full run.")
+
+
+if __name__ == "__main__":
+    main()
