@@ -12,8 +12,10 @@ Changes from v1 (say these in the report):
   - v1 asked for "about 250 words"; v2 asks for at most 150 words
   - summary: balanced accuracy with missing verdicts counted as WRONG (one measure, stated)
 
-  python judge_pilot_v2.py --labels outputs/labelled_v2_reviewed.jsonl --same-sample outputs/judge_pilot.jsonl --dry-run
-  python judge_pilot_v2.py --labels outputs/labelled_v2_reviewed.jsonl --same-sample outputs/judge_pilot.jsonl
+  On the frozen dataset (outputs/labelled.jsonl, the default), pick a fresh 40 with the fixed seed:
+  python judge_pilot_v2.py --dry-run
+  python judge_pilot_v2.py 2>&1 | tee outputs/log_judge_pilot_v2.txt
+  (--same-sample outputs/judge_pilot.jsonl now finds only 15 of the v1 samples: the dataset was rebuilt.)
 
 Original v1 notes follow.
 
