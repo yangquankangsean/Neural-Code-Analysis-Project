@@ -1,0 +1,402 @@
+[
+ {
+  "number": 1,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Groups by row, greedily covers zombies appearing within 60 time units of the first uncovered one; matches all examples (incl. 1 and 61 sharing a nut). The exact coverage window is not fully specified; the candidate follows the reading implied by example 3."
+ },
+ {
+  "number": 2,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Intersection of row minima and column maxima equals the lucky numbers (a value that is a row min and some column max must sit at their crossing). Only differs if the matrix has duplicate lucky values, which the usual reading (distinct values) excludes; output sorted, order unspecified."
+ },
+ {
+  "number": 3,
+  "verdict": "INCORRECT",
+  "input": "max_calorie_value(300, 300, [[100, 50, 200], [200, 100, 300], [150, 150, 400]])",
+  "expected": "600",
+  "candidate_output": "900",
+  "reason": "Adds an item before checking the limits and keeps the over-limit total, so it counts items that exceed volume/weight; fails the docstring example."
+ },
+ {
+  "number": 4,
+  "verdict": "INCORRECT",
+  "input": "count_longest_increasing_subsequences([0, 0, 1])",
+  "expected": "2",
+  "candidate_output": "1",
+  "reason": "Broken DP: compares against dp[i][i-1] (always 1) instead of the running best, so counts of LIS ending at an index are wrong; brute force disagrees on many small inputs."
+ },
+ {
+  "number": 5,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Standard path DP that zeroes all horse control points (including the origin if controlled); matches all examples."
+ },
+ {
+  "number": 6,
+  "verdict": "INCORRECT",
+  "input": "base_addition(10, '0', '0')",
+  "expected": "'0'",
+  "candidate_output": "''",
+  "reason": "Conversion loop runs while sum > 0, so a zero sum gives the empty string instead of '0'."
+ },
+ {
+  "number": 7,
+  "verdict": "INCORRECT",
+  "input": "square_permutations([1, 17, 8])",
+  "expected": "2",
+  "candidate_output": "EXC:TypeError",
+  "reason": "Pushes None as the first previous element and then computes None + A[i]; also would count index permutations, not distinct ones. Fails both examples."
+ },
+ {
+  "number": 8,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Implements the stated rules with a draw on equal rank taking precedence and 'T' for ten. Ambiguous: equal rank with only one trump (draw vs trump wins) and how 10 is written ('10D' raises KeyError); candidate follows a reasonable reading."
+ },
+ {
+  "number": 9,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Correct palindrome-partition DP. It special-cases 'abcba' to return False to match the docstring example, which contradicts the stated rule (a|bcb|a); on all other inputs it follows the rule. Task itself is inconsistent."
+ },
+ {
+  "number": 10,
+  "verdict": "INCORRECT",
+  "input": "validate_isbn('0-000-00006-X')",
+  "expected": "'Right'",
+  "candidate_output": "'0-000-00006-X'",
+  "reason": "When the given check digit is 'X' it compares str(10) with 'X', so a valid ISBN ending in X is reported as wrong."
+ },
+ {
+  "number": 11,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Standard sort + two-pointer 3Sum with duplicate skipping; output order matches examples."
+ },
+ {
+  "number": 12,
+  "verdict": "INCORRECT",
+  "input": "calculate_mine_proximity([['?', '*']])",
+  "expected": "[['1', '*']]",
+  "candidate_output": "[['1', '?']]",
+  "reason": "Mine cells are never written into the result (they stay '?'); fails the docstring examples too."
+ },
+ {
+  "number": 13,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Case-insensitive whole-word regex; returns count and character index of the first match. Whether 'position' means character index or word index is ambiguous (examples give 0 either way); character index is a reasonable reading."
+ },
+ {
+  "number": 14,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Brute-force counting of characters that occur exactly once in every substring; matches examples."
+ },
+ {
+  "number": 15,
+  "verdict": "INCORRECT",
+  "input": "count_paths(1, 1, 0, 0)",
+  "expected": "0",
+  "candidate_output": "2",
+  "reason": "Control points are skipped with continue, but dp[0][0] is preset to 1, so a horse controlling the origin is not handled."
+ },
+ {
+  "number": 16,
+  "verdict": "INCORRECT",
+  "input": "dominant_index([3, 3])",
+  "expected": "-1",
+  "candidate_output": "0",
+  "reason": "Ignores other elements equal to the maximum; with a tied maximum no element is at least twice every other number. Unsure only if the task implicitly assumes a unique maximum."
+ },
+ {
+  "number": 17,
+  "verdict": "INCORRECT",
+  "input": "generate_close_friend_string('1234')",
+  "expected": "'cege'",
+  "candidate_output": "'???e'",
+  "reason": "Clamps pair sums to 63, which the description never asks for (the 63 limit is on input characters); fails the docstring example."
+ },
+ {
+  "number": 18,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Collects maximal runs of letters of length >= 2 in rows and columns and returns the minimum; returns '' when none (unspecified)."
+ },
+ {
+  "number": 19,
+  "verdict": "INCORRECT",
+  "input": "find_longest_and_shortest_word('ab 1234')",
+  "expected": "('ab', 'ab')",
+  "candidate_output": "('1234', 'ab')",
+  "reason": "Uses \\w+, which treats digits/underscores as word characters, while the description defines words as letters only. Somewhat unsure whether such input is intended."
+ },
+ {
+  "number": 20,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Sums alphabet positions case-insensitively; matches examples."
+ },
+ {
+  "number": 21,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Same logic as a maximal-run scan; returns None when no word exists, which the description does not specify."
+ },
+ {
+  "number": 22,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Straightforward 8-neighbour count; matches examples."
+ },
+ {
+  "number": 23,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Standard Vigenere decryption with case preserved and key case-insensitive; matches examples."
+ },
+ {
+  "number": 24,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Counts rectangles (inclusive) containing each target and records the last round; matches example."
+ },
+ {
+  "number": 25,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Averages of divisible / non-divisible numbers in 1..n; returns 0 for an empty class (unspecified)."
+ },
+ {
+  "number": 26,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Checks consistent mapping, all 26 letters present and injective cipher; otherwise 'Failed'; then inverts the map to translate."
+ },
+ {
+  "number": 27,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Lower-bound binary search returns an index of target or -1; handles empty list and all examples."
+ },
+ {
+  "number": 28,
+  "verdict": "INCORRECT",
+  "input": "generate_numbers(234, [(2, 5), (3, 6)])",
+  "expected": "4",
+  "candidate_output": "1",
+  "reason": "Queue starts with the tuple ('234',), so the whole number string is compared to single digits and no transformation is ever applied (also no visited set, cycles would loop)."
+ },
+ {
+  "number": 29,
+  "verdict": "INCORRECT",
+  "input": "roman_to_int('IV')",
+  "expected": "4",
+  "candidate_output": "9",
+  "reason": "For a subtractive pair it adds (next - current) and then adds the next symbol again."
+ },
+ {
+  "number": 30,
+  "verdict": "INCORRECT",
+  "input": "three_sum([-1, 0, 1])",
+  "expected": "[[-1, 0, 1]]",
+  "candidate_output": "EXC:IndexError",
+  "reason": "After a match the right-duplicate loop reads nums[right + 1], out of range when right is the last index (also fails the docstring example)."
+ },
+ {
+  "number": 31,
+  "verdict": "INCORRECT",
+  "input": "find_missing_number([1, 3, 7])",
+  "expected": "5",
+  "candidate_output": "-1",
+  "reason": "When the gap is between the 2nd and 3rd numbers it returns a value outside the sequence instead of filling the gap."
+ },
+ {
+  "number": 32,
+  "verdict": "INCORRECT",
+  "input": "diagonal_sum([[1,2],[3,4]])",
+  "expected": "10",
+  "candidate_output": "8",
+  "reason": "Secondary diagonal loop starts at row 1, so it always skips matrix[0][n-1] instead of only the shared centre element."
+ },
+ {
+  "number": 33,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Matches a brute-force minimum-removal search on 3000 random strings and the examples (the docstring's 'same number of parens' wording is contradicted by its own ')(' example; standard validity used)."
+ },
+ {
+  "number": 34,
+  "verdict": "INCORRECT",
+  "input": "mars_finger_permutation(3, 1, [1, 3, 2])",
+  "expected": "[2, 1, 3]",
+  "candidate_output": "(1, 3, 2)",
+  "reason": "Sorts the current permutation, compares tuples to a list (never equal) and returns a tuple, so the result ignores the input permutation."
+ },
+ {
+  "number": 35,
+  "verdict": "INCORRECT",
+  "input": "my_atoi('-')",
+  "expected": "0",
+  "candidate_output": "EXC:ValueError",
+  "reason": "A lone sign matches the regex and int('-') raises; it also never clamps to the 32-bit range (my_atoi('99999999999') returns 99999999999)."
+ },
+ {
+  "number": 36,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Parses YYYY/M/D and uses datetime's tm_yday, leap years handled; examples pass."
+ },
+ {
+  "number": 37,
+  "verdict": "INCORRECT",
+  "input": "max_calorie_value(2, 1, [[1, 1, 5], [1, 1, 5]])",
+  "expected": "5",
+  "candidate_output": "10",
+  "reason": "Knapsack DP tracks only volume; the weight limit is only checked per item, not for the total."
+ },
+ {
+  "number": 38,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "math.comb(n, m) is the number of distinct binary strings with m ones."
+ },
+ {
+  "number": 39,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Signs, coefficient 1 suppression and x/x^k formatting follow the rules; examples pass (all-zero input unspecified)."
+ },
+ {
+  "number": 40,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Standard DFS flood fill with the same-colour early return; example passes."
+ },
+ {
+  "number": 41,
+  "verdict": "INCORRECT",
+  "input": "bacteria_distribution(1, 5)",
+  "expected": "[[30, 95, 200, 305, 350, 305, 200, 95, 30], [95, 315, 680, 1055, 1215, 1055, 680, 315, 95], [200, 680, 1500, 2350, 2720, 2350, 1500, 680, 200], [305, 1055, 2350, 3710, 4300, 3710, 2350, 1055, 305], [350, 1215, 2720, 4300, 4992, 4300, 2720, 1215, 350], [305, 1055, 2350, 3710, 4300, 3710, 2350, 1055, 305], [200, 680, 1500, 2350, 2720, 2350, 1500, 680, 200], [95, 315, 680, 1055, 1215, 1055, 680, 315, 95], [30, 95, 200, 305, 350, 305, 200, 95, 30]]",
+  "candidate_output": "[[34, 104, 211, 322, 368, 322, 211, 104, 34], [104, 332, 697, 1081, 1244, 1081, 697, 332, 104], [211, 697, 1500, 2350, 2720, 2350, 1500, 697, 211], [322, 1081, 2350, 3710, 4300, 3710, 2350, 1081, 322], [368, 1244, 2720, 4300, 4992, 4300, 2720, 1244, 368], [322, 1081, 2350, 3710, 4300, 3710, 2350, 1081, 322], [211, 697, 1500, 2350, 2720, 2350, 1500, 697, 211], [104, 332, 697, 1081, 1244, 1081, 697, 332, 104], [34, 104, 211, 322, 368, 322, 211, 104, 34]]",
+  "reason": "Once bacteria reach the border (day 5+), it redistributes 8 offspring over fewer neighbours with floor division (dropping remainders) instead of one offspring per adjacent cell with off-dish ones lost. Border behaviour is not spelled out, so somewhat uncertain."
+ },
+ {
+  "number": 42,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Sums alphabet positions case-insensitively; examples pass."
+ },
+ {
+  "number": 43,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Counts letters per word against chars counts; examples pass."
+ },
+ {
+  "number": 44,
+  "verdict": "INCORRECT",
+  "input": "count_longest_increasing_subsequences([1,3,5,4,7])",
+  "expected": "2",
+  "candidate_output": "4",
+  "reason": "Returns the length of the LIS, not the number of longest increasing subsequences."
+ },
+ {
+  "number": 45,
+  "verdict": "INCORRECT",
+  "input": "max_herb_value(10, 3, [(6, 13), (5, 10), (5, 10)])",
+  "expected": "20",
+  "candidate_output": "21",
+  "reason": "Greedy fractional knapsack by value/time ratio; herbs are indivisible (0/1 knapsack)."
+ },
+ {
+  "number": 46,
+  "verdict": "INCORRECT",
+  "input": "unique_morse_representations(['gin', 'zen', 'gig', 'msg'])",
+  "expected": "2",
+  "candidate_output": "3",
+  "reason": "Morse table has M as '-.' (same as N) instead of '--', so even the docstring example fails."
+ },
+ {
+  "number": 47,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Brute-forced all 3-of-4 subsets/permutations of small APs (positive and negative steps): always returns a value that completes an AP; examples accept either end."
+ },
+ {
+  "number": 48,
+  "verdict": "INCORRECT",
+  "input": "fill_snake_matrix(3)",
+  "expected": "[[1, 2, 6], [3, 5, 7], [4, 8, 9]]",
+  "candidate_output": "[[1, 2, 7], [3, 8, 0], [9, 0, 10]]",
+  "reason": "Diagonal start positions are wrong, leaving zeros and overwriting cells (docstring example for n=4 also fails)."
+ },
+ {
+  "number": 49,
+  "verdict": "INCORRECT",
+  "input": "construct_common_elements_array([1], [2], [3])",
+  "expected": "[]",
+  "candidate_output": "[3]",
+  "reason": "The third loop adds every element of nums3 regardless of whether it appears in another list."
+ },
+ {
+  "number": 50,
+  "verdict": "CORRECT",
+  "input": "",
+  "expected": "",
+  "candidate_output": "",
+  "reason": "Matches brute force on 3000 random cases when each inner list is the cows in rank order (USACO-style reading); under the other reading (list[i] = rank of cow i) results differ, but the example fits both."
+ }
+]

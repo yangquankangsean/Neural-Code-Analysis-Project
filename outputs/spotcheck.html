@@ -12,9 +12,11 @@ details { margin:.6em 0; } summary { cursor:pointer; color:var(--accent); }
 table { border-collapse:collapse; font-size:13px; } td, th { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
 </style></head><body>
 <h1>Label spot-check (50 samples)</h1>
-<p>Each checker works alone. For every sample: read the description and the candidate (look at the reference or run the code if useful),
-write <b>CORRECT</b> or <b>INCORRECT</b> in your column of <code>spotcheck_sheet.csv</code>, and only then open "Show label".
-If you disagree with the automatic label, explain why in the notes.</p>
+<p>Check only the samples listed in <code>spotcheck_human_sheet.csv</code> (made by <code>make_final_spotcheck.py</code>),
+by their number here. For each: read the description and the candidate (look at the reference or run the code if useful),
+write <b>CORRECT</b> or <b>INCORRECT</b> in <code>human_verdict</code>, and only then open "Show label" and look at the
+LLM reviewers' verdicts and evidence in <code>spotcheck_final.csv</code>. If you then change your mind, keep your first
+verdict and explain in the notes.</p>
 
 <section>
   <h2>#1 &nbsp;<small>sample 195-deepseek-v3.2-0 · task 195</small></h2>

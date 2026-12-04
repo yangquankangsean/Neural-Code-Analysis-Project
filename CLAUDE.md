@@ -37,7 +37,8 @@ Keys come from the environment only — never write them into files. The project
 | — | `make_canonical_review.py` | runs the canonical solutions on every compared input → `outputs/canonical_review.html` + blank `canonical_review_sheet.csv` for the inputs where canonical and reference disagree | no |
 | — | `make_final_review.py` | combines the 3 canonical review layers → `outputs/canonical_review_final.csv` (drop an input if ANY layer drops it) | no |
 | — | `compare_labels.py OLD NEW` | how two `labelled.jsonl` files differ (samples kept, labels flipped, tasks affected) | no |
-| — | `make_spotcheck.py` | → `outputs/spotcheck.html`, `spotcheck_sheet.csv` (50 samples for manual label validation) | no |
+| — | `make_spotcheck.py` | → `outputs/spotcheck_sheet.csv` (the 50 picks), `spotcheck_llm_packet.md` (blind packet for Claude and Gemini; answers saved as `spotcheck_claude.json` / `spotcheck_gemini.json`), `spotcheck.html` (cards for the human checker) | no |
+| — | `make_final_spotcheck.py` | LLM answers → runs each INCORRECT counterexample on candidate + reference, writes `outputs/spotcheck_final.csv` and `spotcheck_human_sheet.csv` (the samples a person must check; never overwritten once filled in); re-run after the human pass for agreement numbers | no |
 | — | `report_stats.py` | → `outputs/report_stats.md` (all dataset numbers for the report + integrity checks) | no |
 
 Each script's module docstring documents its usage and outputs in detail — read it before changing a script.
