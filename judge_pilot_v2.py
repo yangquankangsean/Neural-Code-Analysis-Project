@@ -6,17 +6,29 @@ Changes from v1 (say these in the report):
       cot        task + candidate, brief reasoning (at most 150 words) then verdict; no reference
       reference  task + reference + candidate, verdict only (no reasoning)
     zero_shot vs reference isolates the reference; zero_shot vs cot isolates reasoning
-  - cot answer limit 1,500 tokens (v1: 4,000); verdict-only prompts 64 tokens
+  - cot answer limit: Qwen 4,000 tokens (as in v1), GPT 1,500 (it never reaches it); verdict-only prompts 64 tokens
   - --prompts picks which prompts to run (default: all three)
   - model-side reasoning stays off; if a host rejects "reasoning off" the run stops (no fallback to reasoning)
-  - Qwen requests carry frequency_penalty 0.3 against repetition loops
+  - no frequency penalty for Qwen (the first v2 runs used 0.3 against repetition loops, see below)
   - an answer with no verdict line gets ONE follow-up ("Reply with one line: VERDICT: ...");
     if that fails too it stays missing and counts as wrong
   - --same-sample reuses the exact sample ids of the v1 pilot so the two runs are comparable
   - results go to outputs/judge_pilot_v2.jsonl (v1 file is left untouched)
   - v1 asked for "about 250 words"; v2 asks for at most 150 words
   - history: the first v2 run (commit 533080b on main) had no cot and a reference prompt that still asked for
-    brief reasoning; that reference prompt is now verdict-only, so its cached answers no longer apply
+    brief reasoning; that reference prompt is now verdict-only, so its cached answers no longer apply.
+    The second v2 run (commit 34bb043) said "known to be correct" only in the reference heading; GPT recall on
+    correct samples was 80% with zero_shot but 40% with reference. One possible cause, not tested, is that judges
+    treat harmless differences from the reference as bugs. The reference prompt now states in the instruction
+    that the reference is correct and that only differences on valid inputs count. This gave no clear boost:
+    balanced accuracy went from 60% to 68% for Qwen and from 68% to 62% for GPT.
+  - a verdict counts only at the very END of an answer (one rambling Qwen cot answer had "VERDICT CORRECT OR
+    INCORRECT" in the middle of its text and was wrongly read as a verdict)
+  - Qwen settings were changed after a test on the same 40 samples (outputs/judge_pilot_v2_cot_test.jsonl): with
+    a 1,500-token limit and frequency_penalty 0.3, 16 of 40 cot answers were cut off and some turned into
+    nonsense; with 4,000 tokens and no penalty, 3 of 40 were cut off. Balanced accuracy was 65% both times.
+    The old settings can be rebuilt from the cache (one short new call):
+      python judge_pilot_v2.py --judges qwen --cot-tokens 1500 --qwen-penalty 0.3 --out outputs/old_settings.jsonl
   - summary: balanced accuracy with missing verdicts counted as WRONG (one measure, stated)
 
   On the frozen dataset (outputs/labelled.jsonl, the default), pick a fresh 40 with the fixed seed:
@@ -72,9 +84,10 @@ JUDGES = {
 QWEN_PROVIDER = "deepinfra"              # full-precision host (checked in your API test)
 CAP_USD = {"openrouter": 0.50, "openai": 0.50}   # hard stop for THIS pilot only
 PRICE_PER_M = {"gpt-6-luna": (0.10, 0.50)}       # USD per 1M input / output tokens (OpenAI pricing page)
-MAX_TOKENS = {"zero_shot": 64, "cot": 1500, "reference": 64}
+MAX_TOKENS = {"zero_shot": 64, "reference": 64}
+COT_TOKENS = {"qwen": 4000, "gpt": 1500}         # limit of a cot answer, per judge
 REASK_TOKENS = 16
-QWEN_FREQUENCY_PENALTY = 0.3
+QWEN_FREQUENCY_PENALTY = 0.0             # keep it a float: it is part of the cache key
 REASK = 'Reply with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".'
 SEED = 2026
 FULL_RUN_VERDICTS_PER_JUDGE = (600 + 590 + 600 + 450 + 600) * 3   # original, rename (590 changed), dead code, control flow (450), reworded; x 3 prompts
@@ -91,8 +104,10 @@ USER = {
            "Then give your verdict. " + ANSWER,
     "reference": "### Task description\n```python\n{task}\n```\n\n### Reference solution (known to be correct)\n"
                  "```python\n{ref}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
-                 "Is the candidate solution correct? The candidate may use a different approach or style from the "
-                 "reference; only its behaviour matters. "
+                 "The reference solution above is a correct implementation of the task. Decide whether the "
+                 "candidate behaves the same as the reference on every valid input described by the task. "
+                 "Differences in approach, style, or on inputs the task does not allow do not make the candidate "
+                 "incorrect. Is the candidate solution correct? "
                  'Answer with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".',
 }
 
@@ -200,7 +215,10 @@ class CapReached(RuntimeError):
 
 def call(judge: str, messages: list[dict], max_tokens: int) -> dict:
     cfg = JUDGES[judge]
-    key = hashlib.sha256(json.dumps([cfg, messages, max_tokens], sort_keys=True).encode()).hexdigest()
+    parts = [cfg, messages, max_tokens]
+    if judge == "qwen" and QWEN_FREQUENCY_PENALTY != 0.3:  # 0.3 is left out so answers cached before this option still match
+        parts.append({"frequency_penalty": QWEN_FREQUENCY_PENALTY})
+    key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
     cpath = CACHE / f"{key}.json"
     if cpath.exists():
         return json.loads(cpath.read_text())
@@ -234,7 +252,7 @@ def _real_call(cfg: dict, messages: list[dict], max_tokens: int) -> dict:
         client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
         kwargs = dict(model=cfg["model"], messages=messages, seed=SEED, max_completion_tokens=max_tokens,
                       reasoning_effort="none")
-    for attempt in range(5):
+    for attempt in range(8):
         try:
             r = client.chat.completions.create(**kwargs)
             break
@@ -249,9 +267,13 @@ def _real_call(cfg: dict, messages: list[dict], max_tokens: int) -> dict:
             if "temperature" in msg and "temperature" in kwargs:
                 kwargs.pop("temperature")
                 continue
-            if attempt == 4 or any(s in msg for s in ("401", "403", "invalid_api_key", "insufficient")):
+            rate_limited = "429" in msg or "rate limit" in msg
+            if any(s in msg for s in ("401", "403", "invalid_api_key", "insufficient")):
                 raise
-            time.sleep(2 ** attempt)
+            if attempt == 7 or (attempt == 4 and not rate_limited):
+                raise
+            # the pinned Qwen host (no fallback) answers 429 in bursts: wait much longer than for other errors
+            time.sleep(min(60, 5 * 2 ** attempt) if rate_limited else 2 ** attempt)
     u = r.usage
     tin, tout = u.prompt_tokens, u.completion_tokens
     if cfg["backend"] == "openrouter":
@@ -265,15 +287,16 @@ def _real_call(cfg: dict, messages: list[dict], max_tokens: int) -> dict:
             "cost": cost, "finish": r.choices[0].finish_reason, "provider": provider}
 
 
-_VERDICT = re.compile(r"VERDICT\s*[:\-]?\s*\**\s*(CORRECT|INCORRECT)", re.IGNORECASE)
+_VERDICT = re.compile(r"VERDICT\s*[:\-]?\s*\**\s*(CORRECT|INCORRECT)\W*$", re.IGNORECASE)
 
 
 def parse_verdict(text: str) -> str | None:
-    found = _VERDICT.findall(text or "")
+    """The verdict at the very end of the answer, or an answer that is only the word itself; otherwise None."""
+    found = _VERDICT.search(text or "")
     if found:
-        return found[-1].lower()
-    last = re.sub(r"\W", "", (text or "").strip().split()[-1] if (text or "").strip() else "").upper()
-    return {"CORRECT": "correct", "INCORRECT": "incorrect"}.get(last)
+        return found.group(1).lower()
+    word = re.sub(r"\W", "", text or "").upper()
+    return {"CORRECT": "correct", "INCORRECT": "incorrect"}.get(word)
 
 
 def messages_for(kind: str, task: str, code: str, ref: str | None) -> list[dict]:
@@ -283,6 +306,7 @@ def messages_for(kind: str, task: str, code: str, ref: str | None) -> list[dict]
 
 # ---------------------------------------------------------------------------------------------- main
 def main():
+    global QWEN_FREQUENCY_PENALTY
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=40, help="number of samples (half correct, half incorrect)")
     ap.add_argument("--judges", nargs="*", default=list(JUDGES), choices=list(JUDGES))
@@ -292,7 +316,16 @@ def main():
     ap.add_argument("--prompts", nargs="*", default=list(USER), choices=list(USER),
                     help="prompts to run (default: zero_shot cot reference)")
     ap.add_argument("--same-sample", help="reuse the sample ids of an earlier pilot results file (e.g. outputs/judge_pilot.jsonl)")
+    ap.add_argument("--cot-tokens", type=int, help="token limit of a cot answer, for every judge (default: qwen 4000, gpt 1500)")
+    ap.add_argument("--qwen-penalty", type=float, default=QWEN_FREQUENCY_PENALTY, help="Qwen frequency penalty (0 = off)")
+    ap.add_argument("--out", help="results file (default: outputs/judge_pilot_v2.jsonl)")
     args = ap.parse_args()
+    results = Path(args.out).resolve() if args.out else RESULTS
+    if (args.cot_tokens is not None or args.qwen_penalty != QWEN_FREQUENCY_PENALTY) and results == RESULTS:
+        ap.error("--cot-tokens / --qwen-penalty are test settings: give --out FILE so the main results are kept")
+    if args.cot_tokens is not None:
+        COT_TOKENS.update({j: args.cot_tokens for j in COT_TOKENS})
+    QWEN_FREQUENCY_PENALTY = args.qwen_penalty
 
     desc = load_descriptions()
     samples, source = load_samples(args.labels)
@@ -328,11 +361,11 @@ def main():
                 jobs.append((judge, kind, s))
 
     # estimate: ~3.5 characters per token; assumed output tokens until real numbers exist
-    est_out = {"zero_shot": 5, "cot": 400, "reference": 5}
+    est_out = {"zero_shot": 8, "cot": 1200, "reference": 8}   # cot: Qwen average in the v1 pilot
     est = defaultdict(float)
     for judge, kind, s in jobs:
         tin = len(json.dumps(messages_for(kind, desc[s["task_id"]], s["code"], s["reference"]))) / 3.5
-        pin, pout = PRICE_PER_M.get(JUDGES[judge]["model"], (0.06, 0.09))
+        pin, pout = PRICE_PER_M.get(JUDGES[judge]["model"], (0.10, 0.24))  # Qwen: from the costs of the pilots
         est[judge] += (tin * pin + est_out[kind] * pout) / 1e6
     print(f"{len(jobs)} calls. Estimated cost if reasoning is really off: "
           + ", ".join(f"{j} ${v:.3f}" for j, v in est.items())
@@ -344,7 +377,7 @@ def main():
         judge, kind, s = job
         msgs = messages_for(kind, desc[s["task_id"]], s["code"], s["reference"])
         try:
-            r = call(judge, msgs, MAX_TOKENS[kind])
+            r = call(judge, msgs, COT_TOKENS[judge] if kind == "cot" else MAX_TOKENS[kind])
         except CapReached as e:
             return {"error": str(e)}
         except Exception as e:
@@ -375,14 +408,20 @@ def main():
             if i % 40 == 0:
                 print(f"  {i}/{len(jobs)} done")
     OUT.mkdir(exist_ok=True)
-    with open(RESULTS, "w") as f:
+    with open(results, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
-    for e in sorted(set(errors))[:10]:
-        print("  ERROR:", e)
+    for judge in args.judges:  # per judge, so one judge's errors cannot hide another's
+        mine = sorted({e for e in errors if e.startswith(judge + " ")})
+        if mine:
+            print(f"  {judge}: {len(mine)} errors, e.g.")
+            for e in mine[:5]:
+                print("  ERROR:", e)
+    for e in sorted({e for e in errors if not any(e.startswith(j + " ") for j in args.judges)}):
+        print("  ERROR:", e)  # e.g. a spending cap reached
 
     # ------------------------------------------------------------------ summary for the midway report
-    print(f"\nSaved {len(rows)} verdicts to {RESULTS.relative_to(HERE)}\n")
+    print(f"\nSaved {len(rows)} verdicts to {results}\n")
     print("Measure: balanced accuracy = mean of recall on correct and recall on incorrect; "
           "a missing verdict counts as WRONG.")
     head = f"{'judge':5} {'prompt':10} {'n':>3} {'rec corr':>8} {'rec inc':>8} {'balanced':>8} {'re-asked':>8} {'missing':>7} {'cut off':>7} {'avg in':>7} {'avg out':>7} {'cost':>8}"
@@ -414,7 +453,8 @@ def main():
               f"hosts: {sorted({str(r['provider']) for r in rs})}")
     print(f"Total spent in this pilot: OpenRouter ${spent('openrouter'):.4f}, OpenAI ${spent('openai'):.4f}")
     if any(r["finish"] == "length" for r in rows):
-        print("WARNING: some answers were cut off (finish = length): a cot answer over 1,500 tokens, or hidden reasoning "
+        print("WARNING: some answers were cut off (finish = length): a cot answer over "
+              f"its token limit ({COT_TOKENS}), or hidden reasoning "
               "on a verdict-only prompt. Check before the full run.")
 
 
