@@ -1,8 +1,13 @@
 """Judge pilot v2: same 40 samples as the first pilot, with the fixes for missing verdicts.
 
 Changes from v1 (say these in the report):
-  - the chain-of-thought prompt is removed; zero-shot and reference-guided remain
-  - reference-guided prompt asks for brief reasoning (at most 150 words); answer limit 1,500 tokens (v1: 4,000)
+  - three prompts, each comparison changes one thing:
+      zero_shot  task + candidate, verdict only
+      cot        task + candidate, brief reasoning (at most 150 words) then verdict; no reference
+      reference  task + reference + candidate, verdict only (no reasoning)
+    zero_shot vs reference isolates the reference; zero_shot vs cot isolates reasoning
+  - cot answer limit 1,500 tokens (v1: 4,000); verdict-only prompts 64 tokens
+  - --prompts picks which prompts to run (default: all three)
   - model-side reasoning stays off; if a host rejects "reasoning off" the run stops (no fallback to reasoning)
   - Qwen requests carry frequency_penalty 0.3 against repetition loops
   - an answer with no verdict line gets ONE follow-up ("Reply with one line: VERDICT: ...");
@@ -10,11 +15,14 @@ Changes from v1 (say these in the report):
   - --same-sample reuses the exact sample ids of the v1 pilot so the two runs are comparable
   - results go to outputs/judge_pilot_v2.jsonl (v1 file is left untouched)
   - v1 asked for "about 250 words"; v2 asks for at most 150 words
+  - history: the first v2 run (commit 533080b on main) had no cot and a reference prompt that still asked for
+    brief reasoning; that reference prompt is now verdict-only, so its cached answers no longer apply
   - summary: balanced accuracy with missing verdicts counted as WRONG (one measure, stated)
 
   On the frozen dataset (outputs/labelled.jsonl, the default), pick a fresh 40 with the fixed seed:
   python judge_pilot_v2.py --dry-run
   python judge_pilot_v2.py 2>&1 | tee outputs/log_judge_pilot_v2.txt
+  python judge_pilot_v2.py --prompts cot       # only the cot prompt (zero_shot answers are cached anyway)
   (--same-sample outputs/judge_pilot.jsonl now finds only 15 of the v1 samples: the dataset was rebuilt.)
 
 Original v1 notes follow.
@@ -22,7 +30,7 @@ Original v1 notes follow.
 What it does
   1. Picks a balanced sample of labelled solutions (default 40: 20 correct, 20 incorrect, at most one per task).
   2. Asks Qwen3.5-9B (OpenRouter) and GPT-6-Luna (OpenAI) to judge each one with each prompt:
-     zero-shot and, if references exist, reference-guided (v1 also had chain-of-thought; removed in v2).
+     zero-shot, chain-of-thought and, if references exist, reference-guided.
   3. Saves every answer (re-running never pays twice), stops at a hard cost cap,
      and prints accuracy, unparsable/cut-off answers, tokens, cost, and a projection to the full run.
 
@@ -64,12 +72,12 @@ JUDGES = {
 QWEN_PROVIDER = "deepinfra"              # full-precision host (checked in your API test)
 CAP_USD = {"openrouter": 0.50, "openai": 0.50}   # hard stop for THIS pilot only
 PRICE_PER_M = {"gpt-6-luna": (0.10, 0.50)}       # USD per 1M input / output tokens (OpenAI pricing page)
-MAX_TOKENS = {"zero_shot": 64, "reference": 1500}
+MAX_TOKENS = {"zero_shot": 64, "cot": 1500, "reference": 64}
 REASK_TOKENS = 16
 QWEN_FREQUENCY_PENALTY = 0.3
 REASK = 'Reply with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".'
 SEED = 2026
-FULL_RUN_VERDICTS_PER_JUDGE = (600 + 590 + 600 + 450 + 600) * 2   # original, rename (590 changed), dead code, control flow (450), reworded; x 2 prompts
+FULL_RUN_VERDICTS_PER_JUDGE = (600 + 590 + 600 + 450 + 600) * 3   # original, rename (590 changed), dead code, control flow (450), reworded; x 3 prompts
 
 SYSTEM = ("You are an expert Python code reviewer. You decide whether a candidate function correctly implements "
           "a task description for all valid inputs. Judge only functional correctness.")
@@ -77,12 +85,15 @@ ANSWER = 'End with exactly one final line: "VERDICT: CORRECT" or "VERDICT: INCOR
 USER = {
     "zero_shot": "### Task description\n```python\n{task}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
                  'Is the candidate solution correct? Answer with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".',
+    "cot": "### Task description\n```python\n{task}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
+           "Is the candidate solution correct? Reason briefly (at most 150 words): restate what the function must "
+           "do, trace the candidate on the examples and on edge cases, and look for an input where it fails. "
+           "Then give your verdict. " + ANSWER,
     "reference": "### Task description\n```python\n{task}\n```\n\n### Reference solution (known to be correct)\n"
                  "```python\n{ref}\n```\n\n### Candidate solution\n```python\n{code}\n```\n\n"
                  "Is the candidate solution correct? The candidate may use a different approach or style from the "
-                 "reference; only its behaviour matters. Reason briefly (at most 150 words): compare what the "
-                 "candidate and the reference return on the examples and on edge cases, and look for an input where "
-                 "they differ. Then give your verdict. " + ANSWER,
+                 "reference; only its behaviour matters. "
+                 'Answer with one line only: "VERDICT: CORRECT" or "VERDICT: INCORRECT".',
 }
 
 _lock = threading.Lock()
@@ -278,6 +289,8 @@ def main():
     ap.add_argument("--labels", help="labelled file (default: outputs/labelled.jsonl or outputs/candidates_tested.jsonl)")
     ap.add_argument("--dry-run", action="store_true", help="no API calls: show sample and estimated cost")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--prompts", nargs="*", default=list(USER), choices=list(USER),
+                    help="prompts to run (default: zero_shot cot reference)")
     ap.add_argument("--same-sample", help="reuse the sample ids of an earlier pilot results file (e.g. outputs/judge_pilot.jsonl)")
     args = ap.parse_args()
 
@@ -298,13 +311,13 @@ def main():
     else:
         chosen = pick(samples, args.n)
     has_ref = sum(1 for s in chosen if s["reference"])
-    kinds = ["zero_shot"] + (["reference"] if has_ref else [])
+    kinds = [k for k in USER if k in args.prompts and (k != "reference" or has_ref)]
     print(f"Labels from {source}")
     print(f"Sample: {len(chosen)} ({sum(s['label'] == 'correct' for s in chosen)} correct, "
           f"{sum(s['label'] == 'incorrect' for s in chosen)} incorrect) from {len({s['task_id'] for s in chosen})} tasks; "
           f"generators: {dict(sorted(((g, sum(s['generator'] == g for s in chosen)) for g in {s['generator'] for s in chosen})))}")
-    if not has_ref:
-        print("No reference solutions in this file yet: running zero-shot only.")
+    if not has_ref and "reference" in args.prompts:
+        print("No reference solutions in this file yet: skipping the reference prompt.")
 
     jobs = []
     for judge in args.judges:
@@ -315,7 +328,7 @@ def main():
                 jobs.append((judge, kind, s))
 
     # estimate: ~3.5 characters per token; assumed output tokens until real numbers exist
-    est_out = {"zero_shot": 5, "reference": 400}
+    est_out = {"zero_shot": 5, "cot": 400, "reference": 5}
     est = defaultdict(float)
     for judge, kind, s in jobs:
         tin = len(json.dumps(messages_for(kind, desc[s["task_id"]], s["code"], s["reference"]))) / 3.5
@@ -401,7 +414,8 @@ def main():
               f"hosts: {sorted({str(r['provider']) for r in rs})}")
     print(f"Total spent in this pilot: OpenRouter ${spent('openrouter'):.4f}, OpenAI ${spent('openai'):.4f}")
     if any(r["finish"] == "length" for r in rows):
-        print("WARNING: some answers were cut off (finish = length). Likely hidden reasoning: check before the full run.")
+        print("WARNING: some answers were cut off (finish = length): a cot answer over 1,500 tokens, or hidden reasoning "
+              "on a verdict-only prompt. Check before the full run.")
 
 
 if __name__ == "__main__":
