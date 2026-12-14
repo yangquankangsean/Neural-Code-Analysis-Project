@@ -1,0 +1,21 @@
+Items per variant: {'original': 100}
+Calls to make: 600 (0 already in judge_repeat.jsonl); judges ['qwen', 'gpt'], prompts ['zero_shot', 'cot', 'reference']
+Estimated cost at pilot prices, if nothing were cached: qwen $0.03, gpt $0.02. Spent so far: OpenRouter $1.1433, OpenAI $0.7290; cap $3.00 / $3.00.
+  100/600 done, ~5 min left; spent OpenRouter $1.148, OpenAI $0.733
+  200/600 done, ~4 min left; spent OpenRouter $1.155, OpenAI $0.737
+  300/600 done, ~4 min left; spent OpenRouter $1.162, OpenAI $0.741
+  400/600 done, ~2 min left; spent OpenRouter $1.168, OpenAI $0.745
+  500/600 done, ~1 min left; spent OpenRouter $1.176, OpenAI $0.748
+  600/600 done, ~0 min left; spent OpenRouter $1.184, OpenAI $0.753
+
+Finished: 600 answers saved, 0 errors. Re-run the same command to retry the errors; cached answers cost nothing.
+
+Noise baseline: share of samples whose verdict changed when judged again with another API seed (same prompt, same settings). Compare each variant's flip rate with this.
+judge prompt        n   flip missing     cost
+---------------------------------------------
+qwen  zero_shot   100     1%       0 $ 0.0066
+qwen  cot         100    10%       0 $ 0.0233
+qwen  reference   100     1%       0 $ 0.0105
+gpt   zero_shot   100     8%       0 $ 0.0044
+gpt   cot         100    15%       0 $ 0.0124
+gpt   reference   100     3%       0 $ 0.0068

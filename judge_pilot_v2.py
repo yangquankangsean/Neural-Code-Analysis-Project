@@ -30,6 +30,10 @@ Changes from v1 (say these in the report):
     The old settings can be rebuilt from the cache (one short new call):
       python judge_pilot_v2.py --judges qwen --cot-tokens 1500 --qwen-penalty 0.3 --out outputs/old_settings.jsonl
   - summary: balanced accuracy with missing verdicts counted as WRONG (one measure, stated)
+  - GPT temperature: every pilot GPT answer (v1 and v2) used the API's default temperature (the request set
+    only a seed). Before the full run, GPT got temperature 0 like Qwen (JUDGES["gpt"]["temperature"]). That
+    value is part of the cache key, so the pilot's GPT answers are not reused; a host that rejects it stops
+    the run (no silent fallback to the default).
 
   On the frozen dataset (outputs/labelled.jsonl, the default), pick a fresh 40 with the fixed seed:
   python judge_pilot_v2.py --dry-run
@@ -79,9 +83,13 @@ LEDGER = OUT / "judge_costs.jsonl"
 
 JUDGES = {
     "qwen": {"backend": "openrouter", "model": "qwen/qwen3.5-9b"},
-    "gpt": {"backend": "openai", "model": "gpt-6-luna"},
+    "gpt": {"backend": "openai", "model": "gpt-6-luna", "temperature": 0.0},   # in the cache key: pilot used the default
 }
-QWEN_PROVIDER = "deepinfra"              # full-precision host (checked in your API test)
+# full-precision host (checked in your API test). OpenRouter lists 3 DeepInfra endpoints for this model, all
+# bf16: deepinfra/bf16/flex (cheapest, often 429), deepinfra/bf16, deepinfra/bf16/priority. "deepinfra" lets
+# OpenRouter pick among them; QWEN_PROVIDER=deepinfra/bf16 in the environment pins one (same host and weights,
+# so cached answers stay valid: the provider is not part of the cache key).
+QWEN_PROVIDER = os.environ.get("QWEN_PROVIDER", "deepinfra")
 CAP_USD = {"openrouter": 0.50, "openai": 0.50}   # hard stop for THIS pilot only
 PRICE_PER_M = {"gpt-6-luna": (0.10, 0.50)}       # USD per 1M input / output tokens (OpenAI pricing page)
 MAX_TOKENS = {"zero_shot": 64, "reference": 64}
@@ -213,9 +221,13 @@ class CapReached(RuntimeError):
     pass
 
 
-def call(judge: str, messages: list[dict], max_tokens: int) -> dict:
+def call(judge: str, messages: list[dict], max_tokens: int, seed: int = SEED) -> dict:
     cfg = JUDGES[judge]
     parts = [cfg, messages, max_tokens]
+    if seed != SEED:  # SEED is left out so answers cached before this option still match
+        parts.append({"seed": seed})
+    if judge == "qwen" and not QWEN_PROVIDER.startswith("deepinfra"):  # another host: never reuse DeepInfra answers
+        parts.append({"provider": QWEN_PROVIDER})
     if judge == "qwen" and QWEN_FREQUENCY_PENALTY != 0.3:  # 0.3 is left out so answers cached before this option still match
         parts.append({"frequency_penalty": QWEN_FREQUENCY_PENALTY})
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
@@ -229,35 +241,42 @@ def call(judge: str, messages: list[dict], max_tokens: int) -> dict:
         from fake_api import fake_reply
         res = fake_reply(judge, messages, max_tokens)
     else:
-        res = _real_call(cfg, messages, max_tokens)
+        res = _real_call(cfg, messages, max_tokens, seed)
     with _lock:
         OUT.mkdir(exist_ok=True)
         with open(LEDGER, "a") as f:
             f.write(json.dumps({"t": time.time(), "backend": cfg["backend"], "model": cfg["model"],
                                 "in": res["input_tokens"], "out": res["output_tokens"], "cost": res["cost"]}) + "\n")
     CACHE.mkdir(parents=True, exist_ok=True)
-    cpath.write_text(json.dumps(res))
+    tmp = cpath.with_suffix(f".{threading.get_ident()}.tmp")   # atomic: a killed run never leaves half a file
+    tmp.write_text(json.dumps(res))
+    tmp.replace(cpath)
     return res
 
 
-def _real_call(cfg: dict, messages: list[dict], max_tokens: int) -> dict:
+def _real_call(cfg: dict, messages: list[dict], max_tokens: int, seed: int = SEED) -> dict:
     from openai import OpenAI
     if cfg["backend"] == "openrouter":
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"])
-        kwargs = dict(model=cfg["model"], messages=messages, temperature=0, seed=SEED, max_tokens=max_tokens,
+        kwargs = dict(model=cfg["model"], messages=messages, temperature=0, seed=seed, max_tokens=max_tokens,
                       frequency_penalty=QWEN_FREQUENCY_PENALTY,
                       extra_body={"usage": {"include": True}, "reasoning": {"enabled": False},
                                   "provider": {"order": [QWEN_PROVIDER], "allow_fallbacks": False}})
     else:
         client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-        kwargs = dict(model=cfg["model"], messages=messages, seed=SEED, max_completion_tokens=max_tokens,
+        kwargs = dict(model=cfg["model"], messages=messages, seed=seed, max_completion_tokens=max_tokens,
                       reasoning_effort="none")
+        if cfg.get("temperature") is not None:
+            kwargs["temperature"] = cfg["temperature"]
     for attempt in range(8):
         try:
             r = client.chat.completions.create(**kwargs)
             break
         except Exception as e:
             msg = str(e).lower()
+            if "temperature" in msg and cfg.get("temperature") is not None:  # checked first: such errors may mention reasoning
+                raise RuntimeError(f"{cfg['model']} rejected 'temperature {cfg['temperature']}': {str(e)[:200]}. "
+                                   f"Set JUDGES[...]['temperature'] = None to use the default, and say so in the report.") from e
             if "reasoning" in msg:  # never fall back to a reasoning mode: the study is without reasoning
                 raise RuntimeError(f"{cfg['model']} rejected 'reasoning off': {str(e)[:200]}") from e
             if "frequency_penalty" in msg and "frequency_penalty" in kwargs:

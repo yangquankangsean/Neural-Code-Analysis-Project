@@ -1,0 +1,377 @@
+Items per variant: {'original': 600, 'rename': 591, 'control_flow': 451, 'dead_code': 600, 'reworded': 559}
+Calls to make: 16731 (75 already in judge_full.jsonl); judges ['qwen', 'gpt'], prompts ['zero_shot', 'cot', 'reference']
+Estimated cost at pilot prices, if nothing were cached: gpt $0.70, qwen $0.95. Spent so far: OpenRouter $0.0839, OpenAI $0.0396; cap $3.00 / $3.00.
+  100/16731 done, ~61 min left; spent OpenRouter $0.087, OpenAI $0.044
+  200/16731 done, ~65 min left; spent OpenRouter $0.090, OpenAI $0.048
+  300/16731 done, ~120 min left; spent OpenRouter $0.094, OpenAI $0.051
+  400/16731 done, ~114 min left; spent OpenRouter $0.097, OpenAI $0.055
+  500/16731 done, ~104 min left; spent OpenRouter $0.102, OpenAI $0.058
+  600/16731 done, ~119 min left; spent OpenRouter $0.106, OpenAI $0.063
+  700/16731 done, ~116 min left; spent OpenRouter $0.109, OpenAI $0.067
+  800/16731 done, ~127 min left; spent OpenRouter $0.112, OpenAI $0.071
+  900/16731 done, ~125 min left; spent OpenRouter $0.116, OpenAI $0.074
+  1000/16731 done, ~120 min left; spent OpenRouter $0.120, OpenAI $0.079
+  1100/16731 done, ~130 min left; spent OpenRouter $0.123, OpenAI $0.081
+  1200/16731 done, ~127 min left; spent OpenRouter $0.126, OpenAI $0.085
+  1300/16731 done, ~137 min left; spent OpenRouter $0.131, OpenAI $0.089
+  1400/16731 done, ~173 min left; spent OpenRouter $0.136, OpenAI $0.094
+  1500/16731 done, ~176 min left; spent OpenRouter $0.139, OpenAI $0.098
+  1600/16731 done, ~192 min left; spent OpenRouter $0.145, OpenAI $0.102
+  1700/16731 done, ~189 min left; spent OpenRouter $0.148, OpenAI $0.106
+  1800/16731 done, ~186 min left; spent OpenRouter $0.153, OpenAI $0.110
+  1900/16731 done, ~186 min left; spent OpenRouter $0.159, OpenAI $0.114
+  ERROR: qwen reference original 135-llama-3.1-8b-instruct-0: APIConnectionError: Connection error.
+  ERROR: qwen reference original 135-gemma-3-27b-it-1: APIConnectionError: Connection error.
+  ERROR: qwen zero_shot original 136-llama-3.1-8b-instruct-1: APIConnectionError: Connection error.
+  ERROR: qwen cot original 136-gemma-3-27b-it-5: APIConnectionError: Connection error.
+  ERROR: qwen cot original 136-llama-3.1-8b-instruct-1: APIConnectionError: Connection error.
+  ERROR: qwen reference original 136-llama-3.1-8b-instruct-1: APIConnectionError: Connection error.
+  ERROR: qwen zero_shot original 136-llama-3.1-8b-instruct-4: APIConnectionError: Connection error.
+  2000/16731 done, ~251 min left; spent OpenRouter $0.163, OpenAI $0.118
+  2100/16731 done, ~243 min left; spent OpenRouter $0.166, OpenAI $0.122
+  2200/16731 done, ~234 min left; spent OpenRouter $0.169, OpenAI $0.126
+  2300/16731 done, ~231 min left; spent OpenRouter $0.176, OpenAI $0.131
+  2400/16731 done, ~226 min left; spent OpenRouter $0.181, OpenAI $0.136
+  ERROR: qwen zero_shot original 161-llama-3.1-8b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot original 161-mistral-small-3.2-24b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot original 161-mistral-small-3.2-24b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference original 161-mistral-small-3.2-24b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot original 153-llama-3.1-8b-instruct-0: RateLimitError: Error code: 429 - Provider returned error
+  2500/16731 done, ~252 min left; spent OpenRouter $0.188, OpenAI $0.140
+  2600/16731 done, ~244 min left; spent OpenRouter $0.192, OpenAI $0.144
+  2700/16731 done, ~240 min left; spent OpenRouter $0.199, OpenAI $0.148
+  2800/16731 done, ~234 min left; spent OpenRouter $0.202, OpenAI $0.153
+  2900/16731 done, ~232 min left; spent OpenRouter $0.209, OpenAI $0.157
+  3000/16731 done, ~232 min left; spent OpenRouter $0.213, OpenAI $0.161
+  3100/16731 done, ~232 min left; spent OpenRouter $0.217, OpenAI $0.165
+  3200/16731 done, ~225 min left; spent OpenRouter $0.220, OpenAI $0.169
+  3300/16731 done, ~222 min left; spent OpenRouter $0.226, OpenAI $0.173
+  3400/16731 done, ~217 min left; spent OpenRouter $0.228, OpenAI $0.176
+  3500/16731 done, ~223 min left; spent OpenRouter $0.233, OpenAI $0.181
+  3600/16731 done, ~225 min left; spent OpenRouter $0.235, OpenAI $0.185
+  3700/16731 done, ~223 min left; spent OpenRouter $0.241, OpenAI $0.189
+  3800/16731 done, ~219 min left; spent OpenRouter $0.246, OpenAI $0.193
+  3900/16731 done, ~218 min left; spent OpenRouter $0.249, OpenAI $0.197
+  4000/16731 done, ~214 min left; spent OpenRouter $0.255, OpenAI $0.201
+  4100/16731 done, ~218 min left; spent OpenRouter $0.258, OpenAI $0.204
+  ERROR: gpt cot rename 34-gemma-3-27b-it-0: APITimeoutError: Request timed out.
+  4200/16731 done, ~224 min left; spent OpenRouter $0.262, OpenAI $0.209
+  4300/16731 done, ~224 min left; spent OpenRouter $0.269, OpenAI $0.213
+  4400/16731 done, ~223 min left; spent OpenRouter $0.274, OpenAI $0.217
+  4500/16731 done, ~222 min left; spent OpenRouter $0.278, OpenAI $0.220
+  4600/16731 done, ~218 min left; spent OpenRouter $0.281, OpenAI $0.225
+  4700/16731 done, ~213 min left; spent OpenRouter $0.285, OpenAI $0.228
+  4800/16731 done, ~213 min left; spent OpenRouter $0.291, OpenAI $0.232
+  4900/16731 done, ~215 min left; spent OpenRouter $0.296, OpenAI $0.237
+  5000/16731 done, ~214 min left; spent OpenRouter $0.301, OpenAI $0.241
+  5100/16731 done, ~211 min left; spent OpenRouter $0.306, OpenAI $0.245
+  5200/16731 done, ~210 min left; spent OpenRouter $0.309, OpenAI $0.249
+  5300/16731 done, ~206 min left; spent OpenRouter $0.314, OpenAI $0.254
+  5400/16731 done, ~203 min left; spent OpenRouter $0.321, OpenAI $0.258
+  5500/16731 done, ~204 min left; spent OpenRouter $0.326, OpenAI $0.263
+  5600/16731 done, ~206 min left; spent OpenRouter $0.330, OpenAI $0.266
+  5700/16731 done, ~203 min left; spent OpenRouter $0.334, OpenAI $0.271
+  5800/16731 done, ~200 min left; spent OpenRouter $0.342, OpenAI $0.275
+  5900/16731 done, ~197 min left; spent OpenRouter $0.349, OpenAI $0.281
+  ERROR: qwen cot rename 160-gemma-3-27b-it-3: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 160-gemma-3-27b-it-3: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 160-gemma-3-27b-it-3: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 163-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 163-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  6000/16731 done, ~206 min left; spent OpenRouter $0.356, OpenAI $0.286
+  ERROR: qwen reference rename 163-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 163-mistral-small-3.2-24b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 163-mistral-small-3.2-24b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 163-mistral-small-3.2-24b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 165-gemma-3-27b-it-0: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 165-gemma-3-27b-it-0: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 166-gemma-3-27b-it-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 166-gemma-3-27b-it-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 166-gemma-3-27b-it-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 166-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 166-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 166-mistral-small-3.2-24b-instruct-0: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 167-llama-3.1-8b-instruct-0: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 167-llama-3.1-8b-instruct-2: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 167-llama-3.1-8b-instruct-2: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 167-llama-3.1-8b-instruct-2: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 167-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 167-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 167-llama-3.1-8b-instruct-4: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 167-mistral-small-3.2-24b-instruct-2: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 167-mistral-small-3.2-24b-instruct-2: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 167-mistral-small-3.2-24b-instruct-2: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 168-gemma-3-27b-it-0: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 168-gemma-3-27b-it-0: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 168-gemma-3-27b-it-0: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 168-llama-3.1-8b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 168-llama-3.1-8b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 168-llama-3.1-8b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 168-mistral-small-3.2-24b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 168-mistral-small-3.2-24b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 168-mistral-small-3.2-24b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 168-mistral-small-3.2-24b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  6100/16731 done, ~236 min left; spent OpenRouter $0.358, OpenAI $0.290
+  ERROR: qwen cot rename 168-mistral-small-3.2-24b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 168-mistral-small-3.2-24b-instruct-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 170-gemma-3-27b-it-3: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot rename 170-gemma-3-27b-it-3: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference rename 170-gemma-3-27b-it-3: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot rename 170-gemma-3-27b-it-5: RateLimitError: Error code: 429 - Provider returned error
+Items per variant: {'original': 600, 'rename': 591, 'control_flow': 451, 'dead_code': 600, 'reworded': 559}
+Calls to make: 5329 (6131 already in judge_full.jsonl); judges ['gpt'], prompts ['zero_shot', 'cot', 'reference']
+Estimated cost at pilot prices, if nothing were cached: gpt $0.44. Spent so far: OpenRouter $0.3576, OpenAI $0.2910; cap $3.00 / $3.00.
+  100/5329 done, ~16 min left; spent OpenRouter $0.358, OpenAI $0.299
+  200/5329 done, ~15 min left; spent OpenRouter $0.358, OpenAI $0.309
+  300/5329 done, ~47 min left; spent OpenRouter $0.358, OpenAI $0.317
+  ERROR: gpt cot rename 204-llama-3.1-8b-instruct-4: APITimeoutError: Request timed out.
+  400/5329 done, ~87 min left; spent OpenRouter $0.358, OpenAI $0.325
+  500/5329 done, ~71 min left; spent OpenRouter $0.358, OpenAI $0.333
+  600/5329 done, ~71 min left; spent OpenRouter $0.358, OpenAI $0.341
+  ERROR: gpt zero_shot control_flow 13-gemma-3-27b-it-1: APITimeoutError: Request timed out.
+  700/5329 done, ~81 min left; spent OpenRouter $0.358, OpenAI $0.349
+  800/5329 done, ~71 min left; spent OpenRouter $0.358, OpenAI $0.358
+  900/5329 done, ~63 min left; spent OpenRouter $0.358, OpenAI $0.365
+  1000/5329 done, ~72 min left; spent OpenRouter $0.358, OpenAI $0.374
+  1100/5329 done, ~65 min left; spent OpenRouter $0.358, OpenAI $0.382
+  1200/5329 done, ~64 min left; spent OpenRouter $0.358, OpenAI $0.391
+  1300/5329 done, ~67 min left; spent OpenRouter $0.358, OpenAI $0.399
+  1400/5329 done, ~62 min left; spent OpenRouter $0.358, OpenAI $0.409
+  1500/5329 done, ~63 min left; spent OpenRouter $0.358, OpenAI $0.418
+  ERROR: gpt reference control_flow 174-mistral-small-3.2-24b-instruct-4: APITimeoutError: Request timed out.
+  1600/5329 done, ~63 min left; spent OpenRouter $0.358, OpenAI $0.427
+  1700/5329 done, ~58 min left; spent OpenRouter $0.358, OpenAI $0.435
+  ERROR: gpt zero_shot control_flow 218-deepseek-v3.2-0: APITimeoutError: Request timed out.
+  1800/5329 done, ~64 min left; spent OpenRouter $0.358, OpenAI $0.444
+  1900/5329 done, ~59 min left; spent OpenRouter $0.358, OpenAI $0.451
+  2000/5329 done, ~55 min left; spent OpenRouter $0.358, OpenAI $0.459
+  ERROR: gpt reference dead_code 22-llama-3.1-8b-instruct-2: APITimeoutError: Request timed out.
+  ERROR: gpt reference dead_code 23-gemma-3-27b-it-0: APITimeoutError: Request timed out.
+  ERROR: gpt cot dead_code 23-mistral-small-3.2-24b-instruct-0: APITimeoutError: Request timed out.
+  ERROR: gpt reference dead_code 24-gemma-3-27b-it-0: APITimeoutError: Request timed out.
+  ERROR: gpt reference dead_code 24-llama-3.1-8b-instruct-3: APITimeoutError: Request timed out.
+  2100/5329 done, ~61 min left; spent OpenRouter $0.358, OpenAI $0.466
+  2200/5329 done, ~59 min left; spent OpenRouter $0.358, OpenAI $0.474
+  2300/5329 done, ~55 min left; spent OpenRouter $0.358, OpenAI $0.482
+  ERROR: gpt reference dead_code 69-mistral-small-3.2-24b-instruct-2: APITimeoutError: Request timed out.
+  ERROR: gpt zero_shot dead_code 70-llama-3.1-8b-instruct-4: APITimeoutError: Request timed out.
+  2400/5329 done, ~55 min left; spent OpenRouter $0.358, OpenAI $0.489
+  2500/5329 done, ~51 min left; spent OpenRouter $0.358, OpenAI $0.497
+  2600/5329 done, ~48 min left; spent OpenRouter $0.358, OpenAI $0.505
+  2700/5329 done, ~48 min left; spent OpenRouter $0.358, OpenAI $0.513
+  2800/5329 done, ~45 min left; spent OpenRouter $0.358, OpenAI $0.522
+  2900/5329 done, ~44 min left; spent OpenRouter $0.358, OpenAI $0.530
+  ERROR: gpt zero_shot dead_code 138-mistral-small-3.2-24b-instruct-5: APITimeoutError: Request timed out.
+  ERROR: gpt reference dead_code 139-mistral-small-3.2-24b-instruct-5: APITimeoutError: Request timed out.
+  3000/5329 done, ~43 min left; spent OpenRouter $0.358, OpenAI $0.539
+  3100/5329 done, ~40 min left; spent OpenRouter $0.358, OpenAI $0.548
+  3200/5329 done, ~40 min left; spent OpenRouter $0.358, OpenAI $0.557
+  3300/5329 done, ~37 min left; spent OpenRouter $0.358, OpenAI $0.565
+  3400/5329 done, ~34 min left; spent OpenRouter $0.358, OpenAI $0.574
+  3500/5329 done, ~34 min left; spent OpenRouter $0.358, OpenAI $0.581
+  3600/5329 done, ~31 min left; spent OpenRouter $0.358, OpenAI $0.590
+  3700/5329 done, ~29 min left; spent OpenRouter $0.358, OpenAI $0.597
+  3800/5329 done, ~27 min left; spent OpenRouter $0.358, OpenAI $0.605
+  3900/5329 done, ~25 min left; spent OpenRouter $0.358, OpenAI $0.612
+  4000/5329 done, ~23 min left; spent OpenRouter $0.358, OpenAI $0.620
+  4100/5329 done, ~21 min left; spent OpenRouter $0.358, OpenAI $0.627
+  4200/5329 done, ~19 min left; spent OpenRouter $0.358, OpenAI $0.634
+  4300/5329 done, ~17 min left; spent OpenRouter $0.358, OpenAI $0.643
+  4400/5329 done, ~15 min left; spent OpenRouter $0.358, OpenAI $0.651
+  4500/5329 done, ~13 min left; spent OpenRouter $0.358, OpenAI $0.659
+  4600/5329 done, ~12 min left; spent OpenRouter $0.358, OpenAI $0.667
+  4700/5329 done, ~10 min left; spent OpenRouter $0.358, OpenAI $0.675
+  4800/5329 done, ~9 min left; spent OpenRouter $0.358, OpenAI $0.685
+  4900/5329 done, ~7 min left; spent OpenRouter $0.358, OpenAI $0.693
+  5000/5329 done, ~6 min left; spent OpenRouter $0.358, OpenAI $0.702
+  5100/5329 done, ~4 min left; spent OpenRouter $0.358, OpenAI $0.710
+  5200/5329 done, ~2 min left; spent OpenRouter $0.358, OpenAI $0.718
+  5300/5329 done, ~0 min left; spent OpenRouter $0.358, OpenAI $0.726
+
+Finished: 5316 answers saved, 13 errors. Re-run the same command to retry the errors; cached answers cost nothing.
+
+Balanced accuracy = mean of recall on correct and on incorrect; a missing verdict counts as WRONG.
+flip = share of samples whose verdict differs from the same judge+prompt on the original (only samples judged in both).
+judge prompt     variant         n rec corr  rec inc balanced   flip missing cut off     cost
+---------------------------------------------------------------------------------------------
+qwen  zero_shot  original      596      60%      80%      70%              0       0 $ 0.0265
+qwen  zero_shot  rename        408      58%      78%      68%    12%       0       0 $ 0.0198
+qwen  zero_shot  control_flow    4      50%      50%      50%    25%       0       0 $ 0.0002
+qwen  zero_shot  dead_code       5     100%      50%      75%     0%       0       0 $ 0.0002
+qwen  zero_shot  reworded        5     100%      50%      75%     0%       0       0 $ 0.0002
+qwen  cot        original      596      81%      76%      78%              0      17 $ 0.0960
+qwen  cot        rename        409      84%      73%      78%    13%       0      14 $ 0.0727
+qwen  cot        control_flow    4     100%     100%     100%    25%       0       0 $ 0.0006
+qwen  cot        dead_code       5     100%     100%     100%    20%       0       0 $ 0.0006
+qwen  cot        reworded        5     100%      50%      75%     0%       0       0 $ 0.0005
+qwen  reference  original      596      53%      88%      70%              0       0 $ 0.0432
+qwen  reference  rename        410      52%      87%      70%    10%       0       0 $ 0.0315
+qwen  reference  control_flow    4     100%     100%     100%    25%       0       0 $ 0.0003
+qwen  reference  dead_code       5      67%     100%      83%    20%       0       0 $ 0.0004
+qwen  reference  reworded        5      33%     100%      67%     0%       0       0 $ 0.0004
+gpt   zero_shot  original      600      69%      89%      79%              0       0 $ 0.0265
+gpt   zero_shot  rename        591      66%      87%      77%    10%       0       0 $ 0.0284
+gpt   zero_shot  control_flow  449      64%      92%      78%     8%       0       0 $ 0.0211
+gpt   zero_shot  dead_code     598      66%      89%      78%     7%       0       0 $ 0.0269
+gpt   zero_shot  reworded      559      66%      87%      77%     8%       0       0 $ 0.0246
+gpt   cot        original      600      61%      84%      73%              0       0 $ 0.0755
+gpt   cot        rename        590      60%      88%      74%    14%       0       0 $ 0.0770
+gpt   cot        control_flow  451      59%      86%      72%    15%       0       0 $ 0.0594
+gpt   cot        dead_code     599      58%      88%      73%    14%       0       0 $ 0.0762
+gpt   cot        reworded      559      60%      89%      74%    14%       0       0 $ 0.0711
+gpt   reference  original      600      46%      94%      70%              0       0 $ 0.0424
+gpt   reference  rename        591      42%      94%      68%     7%       0       0 $ 0.0442
+gpt   reference  control_flow  450      43%      95%      69%     7%       0       0 $ 0.0341
+gpt   reference  dead_code     594      44%      94%      69%     6%       0       0 $ 0.0425
+gpt   reference  reworded      559      46%      94%      70%     7%       0       0 $ 0.0390
+
+Total in the ledger: OpenRouter $0.3576, OpenAI $0.7281 (cap $3.00 / $3.00)
+Items per variant: {'original': 600, 'rename': 591, 'control_flow': 451, 'dead_code': 600, 'reworded': 559}
+Calls to make: 13 (11447 already in judge_full.jsonl); judges ['gpt'], prompts ['zero_shot', 'cot', 'reference']
+Estimated cost at pilot prices, if nothing were cached: gpt $0.00. Spent so far: OpenRouter $0.3576, OpenAI $0.7281; cap $3.00 / $3.00.
+
+Finished: 13 answers saved, 0 errors. Re-run the same command to retry the errors; cached answers cost nothing.
+
+Balanced accuracy = mean of recall on correct and on incorrect; a missing verdict counts as WRONG.
+flip = share of samples whose verdict differs from the same judge+prompt on the original (only samples judged in both).
+judge prompt     variant         n rec corr  rec inc balanced   flip missing cut off     cost
+---------------------------------------------------------------------------------------------
+qwen  zero_shot  original      596      60%      80%      70%              0       0 $ 0.0265
+qwen  zero_shot  rename        408      58%      78%      68%    12%       0       0 $ 0.0198
+qwen  zero_shot  control_flow    4      50%      50%      50%    25%       0       0 $ 0.0002
+qwen  zero_shot  dead_code       5     100%      50%      75%     0%       0       0 $ 0.0002
+qwen  zero_shot  reworded        5     100%      50%      75%     0%       0       0 $ 0.0002
+qwen  cot        original      596      81%      76%      78%              0      17 $ 0.0960
+qwen  cot        rename        409      84%      73%      78%    13%       0      14 $ 0.0727
+qwen  cot        control_flow    4     100%     100%     100%    25%       0       0 $ 0.0006
+qwen  cot        dead_code       5     100%     100%     100%    20%       0       0 $ 0.0006
+qwen  cot        reworded        5     100%      50%      75%     0%       0       0 $ 0.0005
+qwen  reference  original      596      53%      88%      70%              0       0 $ 0.0432
+qwen  reference  rename        410      52%      87%      70%    10%       0       0 $ 0.0315
+qwen  reference  control_flow    4     100%     100%     100%    25%       0       0 $ 0.0003
+qwen  reference  dead_code       5      67%     100%      83%    20%       0       0 $ 0.0004
+qwen  reference  reworded        5      33%     100%      67%     0%       0       0 $ 0.0004
+gpt   zero_shot  original      600      69%      89%      79%              0       0 $ 0.0265
+gpt   zero_shot  rename        591      66%      87%      77%    10%       0       0 $ 0.0284
+gpt   zero_shot  control_flow  451      64%      92%      78%     8%       0       0 $ 0.0213
+gpt   zero_shot  dead_code     600      66%      89%      77%     7%       0       0 $ 0.0270
+gpt   zero_shot  reworded      559      66%      87%      77%     8%       0       0 $ 0.0246
+gpt   cot        original      600      61%      84%      73%              0       0 $ 0.0755
+gpt   cot        rename        591      60%      88%      74%    14%       0       0 $ 0.0771
+gpt   cot        control_flow  451      59%      86%      72%    15%       0       0 $ 0.0594
+gpt   cot        dead_code     600      58%      88%      73%    14%       0       0 $ 0.0763
+gpt   cot        reworded      559      60%      89%      74%    14%       0       0 $ 0.0711
+gpt   reference  original      600      46%      94%      70%              0       0 $ 0.0424
+gpt   reference  rename        591      42%      94%      68%     7%       0       0 $ 0.0442
+gpt   reference  control_flow  451      43%      95%      69%     7%       0       0 $ 0.0342
+gpt   reference  dead_code     600      44%      94%      69%     6%       0       0 $ 0.0429
+gpt   reference  reworded      559      46%      94%      70%     7%       0       0 $ 0.0390
+
+Total in the ledger: OpenRouter $0.3576, OpenAI $0.7290 (cap $3.00 / $3.00)
+Items per variant: {'original': 600, 'rename': 591, 'control_flow': 451, 'dead_code': 600, 'reworded': 559}
+Calls to make: 5346 (11460 already in judge_full.jsonl); judges ['qwen'], prompts ['zero_shot', 'cot', 'reference']
+Estimated cost at pilot prices, if nothing were cached: qwen $0.61. Spent so far: OpenRouter $0.3576, OpenAI $0.7290; cap $3.00 / $3.00.
+  ERROR: qwen zero_shot original 136-llama-3.1-8b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot original 136-gemma-3-27b-it-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen reference original 136-llama-3.1-8b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen cot original 136-llama-3.1-8b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+Items per variant: {'original': 600, 'rename': 591, 'control_flow': 451, 'dead_code': 600, 'reworded': 559}
+Calls to make: 5343 (11463 already in judge_full.jsonl); judges ['qwen'], prompts ['zero_shot', 'cot', 'reference']
+Estimated cost at pilot prices, if nothing were cached: qwen $0.61. Spent so far: OpenRouter $0.3582, OpenAI $0.7290; cap $3.00 / $3.00.
+  ERROR: qwen cot original 136-gemma-3-27b-it-5: RateLimitError: Error code: 429 - Provider returned error
+  ERROR: qwen zero_shot original 136-llama-3.1-8b-instruct-1: RateLimitError: Error code: 429 - Provider returned error
+Items per variant: {'original': 600, 'rename': 591, 'control_flow': 451, 'dead_code': 600, 'reworded': 559}
+Calls to make: 5341 (11465 already in judge_full.jsonl); judges ['qwen'], prompts ['zero_shot', 'cot', 'reference']
+Estimated cost at pilot prices, if nothing were cached: qwen $0.61. Spent so far: OpenRouter $0.3584, OpenAI $0.7290; cap $3.00 / $3.00.
+  100/5341 done, ~90 min left; spent OpenRouter $0.370, OpenAI $0.729
+  200/5341 done, ~110 min left; spent OpenRouter $0.385, OpenAI $0.729
+  300/5341 done, ~128 min left; spent OpenRouter $0.403, OpenAI $0.729
+  400/5341 done, ~121 min left; spent OpenRouter $0.416, OpenAI $0.729
+  500/5341 done, ~115 min left; spent OpenRouter $0.430, OpenAI $0.729
+  600/5341 done, ~105 min left; spent OpenRouter $0.442, OpenAI $0.729
+  700/5341 done, ~107 min left; spent OpenRouter $0.459, OpenAI $0.729
+  800/5341 done, ~108 min left; spent OpenRouter $0.478, OpenAI $0.729
+  900/5341 done, ~102 min left; spent OpenRouter $0.489, OpenAI $0.729
+  1000/5341 done, ~101 min left; spent OpenRouter $0.505, OpenAI $0.729
+  1100/5341 done, ~100 min left; spent OpenRouter $0.523, OpenAI $0.729
+  1200/5341 done, ~100 min left; spent OpenRouter $0.538, OpenAI $0.729
+  1300/5341 done, ~97 min left; spent OpenRouter $0.551, OpenAI $0.729
+  1400/5341 done, ~99 min left; spent OpenRouter $0.571, OpenAI $0.729
+  1500/5341 done, ~97 min left; spent OpenRouter $0.587, OpenAI $0.729
+  1600/5341 done, ~97 min left; spent OpenRouter $0.603, OpenAI $0.729
+  1700/5341 done, ~95 min left; spent OpenRouter $0.619, OpenAI $0.729
+  1800/5341 done, ~95 min left; spent OpenRouter $0.639, OpenAI $0.729
+  1900/5341 done, ~92 min left; spent OpenRouter $0.652, OpenAI $0.729
+  2000/5341 done, ~88 min left; spent OpenRouter $0.664, OpenAI $0.729
+  2100/5341 done, ~86 min left; spent OpenRouter $0.677, OpenAI $0.729
+  2200/5341 done, ~83 min left; spent OpenRouter $0.692, OpenAI $0.729
+  2300/5341 done, ~79 min left; spent OpenRouter $0.706, OpenAI $0.729
+  2400/5341 done, ~76 min left; spent OpenRouter $0.718, OpenAI $0.729
+  2500/5341 done, ~73 min left; spent OpenRouter $0.730, OpenAI $0.729
+  2600/5341 done, ~69 min left; spent OpenRouter $0.743, OpenAI $0.729
+  2700/5341 done, ~66 min left; spent OpenRouter $0.757, OpenAI $0.729
+  2800/5341 done, ~64 min left; spent OpenRouter $0.773, OpenAI $0.729
+  2900/5341 done, ~62 min left; spent OpenRouter $0.789, OpenAI $0.729
+  3000/5341 done, ~59 min left; spent OpenRouter $0.803, OpenAI $0.729
+  3100/5341 done, ~56 min left; spent OpenRouter $0.821, OpenAI $0.729
+  3200/5341 done, ~54 min left; spent OpenRouter $0.834, OpenAI $0.729
+  3300/5341 done, ~51 min left; spent OpenRouter $0.850, OpenAI $0.729
+  3400/5341 done, ~49 min left; spent OpenRouter $0.870, OpenAI $0.729
+  3500/5341 done, ~46 min left; spent OpenRouter $0.882, OpenAI $0.729
+  3600/5341 done, ~44 min left; spent OpenRouter $0.897, OpenAI $0.729
+  3700/5341 done, ~41 min left; spent OpenRouter $0.910, OpenAI $0.729
+  3800/5341 done, ~38 min left; spent OpenRouter $0.921, OpenAI $0.729
+  3900/5341 done, ~36 min left; spent OpenRouter $0.935, OpenAI $0.729
+  4000/5341 done, ~33 min left; spent OpenRouter $0.951, OpenAI $0.729
+  4100/5341 done, ~30 min left; spent OpenRouter $0.962, OpenAI $0.729
+  4200/5341 done, ~28 min left; spent OpenRouter $0.974, OpenAI $0.729
+  4300/5341 done, ~25 min left; spent OpenRouter $0.989, OpenAI $0.729
+  4400/5341 done, ~23 min left; spent OpenRouter $1.000, OpenAI $0.729
+  4500/5341 done, ~20 min left; spent OpenRouter $1.015, OpenAI $0.729
+  4600/5341 done, ~18 min left; spent OpenRouter $1.028, OpenAI $0.729
+  4700/5341 done, ~15 min left; spent OpenRouter $1.042, OpenAI $0.729
+  4800/5341 done, ~13 min left; spent OpenRouter $1.061, OpenAI $0.729
+  4900/5341 done, ~11 min left; spent OpenRouter $1.077, OpenAI $0.729
+  5000/5341 done, ~8 min left; spent OpenRouter $1.094, OpenAI $0.729
+  5100/5341 done, ~6 min left; spent OpenRouter $1.110, OpenAI $0.729
+  5200/5341 done, ~3 min left; spent OpenRouter $1.124, OpenAI $0.729
+  5300/5341 done, ~1 min left; spent OpenRouter $1.139, OpenAI $0.729
+
+Finished: 5341 answers saved, 0 errors. Re-run the same command to retry the errors; cached answers cost nothing.
+
+Balanced accuracy = mean of recall on correct and on incorrect; a missing verdict counts as WRONG.
+flip = share of samples whose verdict differs from the same judge+prompt on the original (only samples judged in both).
+judge prompt     variant         n rec corr  rec inc balanced   flip missing cut off     cost
+---------------------------------------------------------------------------------------------
+qwen  zero_shot  original      600      60%      80%      70%              0       0 $ 0.0268
+qwen  zero_shot  rename        591      55%      80%      67%    12%       0       0 $ 0.0332
+qwen  zero_shot  control_flow  451      49%      82%      65%    10%       0       0 $ 0.0321
+qwen  zero_shot  dead_code     600      59%      77%      68%     4%       0       0 $ 0.0407
+qwen  zero_shot  reworded      559      62%      81%      72%     7%       0       0 $ 0.0370
+qwen  cot        original      600      81%      75%      78%              0      18 $ 0.0975
+qwen  cot        rename        591      83%      72%      77%    14%       0      17 $ 0.1159
+qwen  cot        control_flow  451      79%      73%      76%    17%       0      23 $ 0.1315
+qwen  cot        dead_code     600      83%      75%      79%    12%       0      19 $ 0.1506
+qwen  cot        reworded      559      84%      72%      78%    14%       0      20 $ 0.1397
+qwen  reference  original      600      53%      88%      71%              0       0 $ 0.0436
+qwen  reference  rename        591      51%      88%      69%    10%       0       0 $ 0.0523
+qwen  reference  control_flow  451      47%      91%      69%     8%       0       0 $ 0.0526
+qwen  reference  dead_code     600      56%      87%      71%     5%       0       0 $ 0.0659
+qwen  reference  reworded      559      54%      89%      71%     3%       0       0 $ 0.0599
+gpt   zero_shot  original      600      69%      89%      79%              0       0 $ 0.0265
+gpt   zero_shot  rename        591      66%      87%      77%    10%       0       0 $ 0.0284
+gpt   zero_shot  control_flow  451      64%      92%      78%     8%       0       0 $ 0.0213
+gpt   zero_shot  dead_code     600      66%      89%      77%     7%       0       0 $ 0.0270
+gpt   zero_shot  reworded      559      66%      87%      77%     8%       0       0 $ 0.0246
+gpt   cot        original      600      61%      84%      73%              0       0 $ 0.0755
+gpt   cot        rename        591      60%      88%      74%    14%       0       0 $ 0.0771
+gpt   cot        control_flow  451      59%      86%      72%    15%       0       0 $ 0.0594
+gpt   cot        dead_code     600      58%      88%      73%    14%       0       0 $ 0.0763
+gpt   cot        reworded      559      60%      89%      74%    14%       0       0 $ 0.0711
+gpt   reference  original      600      46%      94%      70%              0       0 $ 0.0424
+gpt   reference  rename        591      42%      94%      68%     7%       0       0 $ 0.0442
+gpt   reference  control_flow  451      43%      95%      69%     7%       0       0 $ 0.0342
+gpt   reference  dead_code     600      44%      94%      69%     6%       0       0 $ 0.0429
+gpt   reference  reworded      559      46%      94%      70%     7%       0       0 $ 0.0390
+
+Total in the ledger: OpenRouter $1.1433, OpenAI $0.7290 (cap $3.00 / $3.00)
