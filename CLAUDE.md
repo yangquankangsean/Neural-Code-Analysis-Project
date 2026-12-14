@@ -40,6 +40,8 @@ Keys come from the environment only — never write them into files. The project
 | — | `make_spotcheck.py` | → `outputs/spotcheck_sheet.csv` (the 50 picks), `spotcheck_llm_packet.md` (blind packet for Claude and Gemini; answers saved as `spotcheck_claude.json` / `spotcheck_gemini.json`), `spotcheck.html` (cards for the human checker) | no |
 | — | `make_final_spotcheck.py` | LLM answers → runs each INCORRECT counterexample on candidate + reference, writes `outputs/spotcheck_final.csv` and `spotcheck_human_sheet.csv` (the samples a person must check; never overwritten once filled in); re-run after the human pass for agreement numbers | no |
 | — | `report_stats.py` | → `outputs/report_stats.md` (all dataset numbers for the report + integrity checks) | no |
+| 9 | `judge_full.py [--dry-run] [--limit N] [--judges ...] [--workers N] [--repeat] [--summary]` | labelled + refactorings + rewordings → `outputs/judge_full.jsonl` (16,806 answers: 2 judges × 3 prompts × original + 4 variants; done), `--repeat` → `judge_repeat.jsonl` (noise baseline); env `QWEN_PROVIDER` pins a DeepInfra endpoint | both |
+| 10 | `analyze_judges.py` | judge_full + judge_repeat → `outputs/judge_results.md` (RQ1/RQ2 tables with task-cluster bootstrap CIs, McNemar, flips vs chance with Holm, label-noise sensitivity, limitation numbers) | no |
 
 Each script's module docstring documents its usage and outputs in detail — read it before changing a script.
 
