@@ -3,8 +3,8 @@ Quick check that both course APIs work, and what one call costs.
 
 Before running:
     pip install openai
-    export OPENAI_API_KEY="sk-..."          # your own key, created inside Alessandro's OpenAI project
-    export OPENROUTER_API_KEY="sk-or-..."   # the shared key from Alessandro's email
+    export OPENAI_API_KEY="sk-..."          # your OpenAI key
+    export OPENROUTER_API_KEY="sk-or-..."   # your OpenRouter key
 Never paste the keys into this file, a notebook, or anything you push to GitHub.
 (On Google Colab, store them under "Secrets" and read them with google.colab.userdata.get.)
 

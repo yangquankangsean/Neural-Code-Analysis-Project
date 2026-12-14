@@ -8,7 +8,7 @@ Sample: 40 (20 correct, 20 incorrect) from 40 tasks; generators: {'deepseek/deep
   200/240 done
   240/240 done
 
-Saved 240 verdicts to /Users/seanyang/Documents/github_repositories/NCA Project/Neural Code Analysis Project/outputs/judge_pilot_v2.jsonl
+Saved 240 verdicts to outputs/judge_pilot_v2.jsonl
 
 Measure: balanced accuracy = mean of recall on correct and recall on incorrect; a missing verdict counts as WRONG.
 judge prompt       n rec corr  rec inc balanced re-asked missing cut off  avg in avg out     cost
