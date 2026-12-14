@@ -127,6 +127,19 @@ flip = verdict on the variant differs from the verdict on the original. Δ = var
 | GPT-6-Luna | cot | +1.7 [-1.0, +4.4] (p 0.208) | +0.7 [-2.7, +4.1] (p 0.717) | +0.3 [-2.5, +3.0] (p 0.817) | +1.4 [-1.4, +4.3] (p 0.358) |
 | GPT-6-Luna | reference | -2.0 [-4.1, +0.1] (p 0.068) | -1.5 [-4.1, +0.9] (p 0.248) | -0.8 [-2.7, +1.1] (p 0.402) | -0.5 [-2.6, +1.6] (p 0.635) |
 
+### Mean absolute deviation (MAD) from the original accuracy
+
+MAD = mean over the 4 variants of |accuracy on the variant − accuracy on the same samples' originals|, in percentage points; computed for recall on correct code, recall on incorrect code and BA. MAD counts a drop and a rise alike, so it is never negative; the bootstrap interval of an absolute value is biased upwards near 0.
+
+| judge | prompt | MAD recall correct | MAD recall incorrect | MAD BA |
+|---|---|---|---|---|
+| Qwen3.5-9B | zero_shot | 3.5 [2.2, 5.8] | 2.3 [1.4, 4.0] | 1.7 [0.8, 3.0] |
+| Qwen3.5-9B | cot | 1.8 [0.8, 4.3] | 1.9 [0.9, 5.9] | 0.6 [0.5, 3.1] |
+| Qwen3.5-9B | reference | 3.0 [1.7, 4.9] | 1.4 [0.8, 2.7] | 1.1 [0.5, 2.4] |
+| GPT-6-Luna | zero_shot | 4.1 [1.6, 6.8] | 1.5 [0.9, 3.2] | 2.3 [0.9, 4.2] |
+| GPT-6-Luna | cot | 1.5 [0.8, 5.1] | 3.6 [1.2, 6.9] | 1.0 [0.5, 3.2] |
+| GPT-6-Luna | reference | 2.5 [1.2, 5.4] | 0.4 [0.3, 2.2] | 1.2 [0.5, 2.9] |
+
 ### Which way do the verdicts flip?
 
 Counts of flipped verdicts. *harsher*: a correct sample accepted on the original is rejected on the variant; *more lenient*: an incorrect sample rejected on the original is accepted on the variant; the other two are the reverse (the change fixes a mistake). *net* = (fixed − broken) in samples judged right. The chance row is the same count for the repeat (100 samples, so scale by the n column).
@@ -163,6 +176,65 @@ Counts of flipped verdicts. *harsher*: a correct sample accepted on the original
 | GPT-6-Luna | reference | control_flow | 451 | 15 | 4 | 6 | 6 | -7 |
 | GPT-6-Luna | reference | dead_code | 600 | 15 | 5 | 10 | 5 | -5 |
 | GPT-6-Luna | reference | reworded | 559 | 13 | 7 | 12 | 5 | -3 |
+
+## RQ3: does a reference solution make the judges more robust?
+
+Compares the reference prompt with zero_shot: the same judge, the same samples and variants, the only difference is the reference solution in the prompt (cot is not the comparison: it also adds reasoning). Paired per sample: a flip is computed per prompt against that prompt's own verdict on the original.
+
+- *Δ flip* = flip rate with reference − flip rate with zero_shot (negative = the reference reduces flips).
+- *Δ excess* = the same difference after subtracting each prompt's chance flip rate (noise baseline), because the two prompts are not equally noisy (e.g. GPT: 8% vs 3% by chance).
+- p: bootstrap over tasks; Holm over the 8 tests of each column.
+
+| judge | variant | n | flip zero_shot | flip reference | Δ flip | p (Holm) | Δ excess over chance | p (Holm) |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3.5-9B | rename | 591 | 12.4% | 10.0% | -2.4 [-5.6, +0.9] | 0.170 (1.000) | -2.4 [-6.6, +1.9] | 0.251 (1.000) |
+| Qwen3.5-9B | control_flow | 451 | 9.5% | 8.4% | -1.1 [-4.4, +2.0] | 0.531 (1.000) | -1.1 [-5.5, +2.9] | 0.579 (1.000) |
+| Qwen3.5-9B | dead_code | 600 | 4.3% | 5.0% | +0.7 [-1.9, +3.2] | 0.673 (1.000) | +0.7 [-3.3, +4.3] | 0.790 (1.000) |
+| Qwen3.5-9B | reworded | 559 | 6.8% | 3.4% | -3.4 [-5.7, -1.1] | 0.004 (0.032) | -3.4 [-7.4, +0.4] | 0.083 (0.660) |
+| GPT-6-Luna | rename | 591 | 10.0% | 7.1% | -2.9 [-6.6, +0.7] | 0.134 (0.935) | +2.1 [-4.4, +8.5] | 0.512 (1.000) |
+| GPT-6-Luna | control_flow | 451 | 7.8% | 6.9% | -0.9 [-4.7, +2.6] | 0.682 (1.000) | +4.1 [-2.4, +11.1] | 0.227 (1.000) |
+| GPT-6-Luna | dead_code | 600 | 7.2% | 5.8% | -1.3 [-4.1, +1.5] | 0.392 (1.000) | +3.7 [-1.9, +9.7] | 0.188 (1.000) |
+| GPT-6-Luna | reworded | 559 | 7.9% | 6.6% | -1.3 [-4.2, +1.8] | 0.455 (1.000) | +3.7 [-2.0, +10.1] | 0.209 (1.000) |
+
+Accuracy deviation with and without the reference (MAD of BA, from the MAD table; Δ = reference − zero_shot, negative = the reference keeps accuracy steadier):
+
+| judge | MAD BA zero_shot | MAD BA reference | Δ MAD | p |
+|---|---|---|---|---|
+| Qwen3.5-9B | 1.7 | 1.1 | -0.6 [-1.8, +0.8] | 0.457 |
+| GPT-6-Luna | 2.3 | 1.2 | -1.0 [-3.0, +1.1] | 0.370 |
+
+## Robustness check: one sample per task
+
+Samples of the same task are not independent (up to 2 correct + 2 incorrect per task). The intervals above already account for this (bootstrap over tasks); as promised in the midway report, the main numbers are also recomputed on one sample per task: 1000 random picks of one sample from each of the 160 tasks (fixed seed), giving the mean over picks and, in brackets, the 2.5–97.5% range over picks (how much the choice of sample matters, not a confidence interval).
+
+| judge | prompt | BA, all 600 | BA, one per task |
+|---|---|---|---|
+| Qwen3.5-9B | zero_shot | 69.7% | 70.1% [64.4, 76.0] |
+| Qwen3.5-9B | cot | 78.3% | 78.5% [72.9, 83.8] |
+| Qwen3.5-9B | reference | 70.7% | 70.7% [65.0, 75.9] |
+| GPT-6-Luna | zero_shot | 79.3% | 79.5% [74.1, 84.3] |
+| GPT-6-Luna | cot | 72.7% | 72.8% [67.0, 78.2] |
+| GPT-6-Luna | reference | 70.2% | 70.4% [65.3, 75.2] |
+
+RQ1 comparisons (Δ BA in points; *same sign* = share of picks where the difference has the same sign as with all 600 samples):
+
+| judge | comparison | Δ BA, all 600 | Δ BA, one per task | same sign |
+|---|---|---|---|---|
+| Qwen3.5-9B | zero_shot → cot | +8.7 | +8.4 [+2.1, +14.7] | 99.5% |
+| Qwen3.5-9B | zero_shot → reference | +1.0 | +0.6 [-5.2, +5.9] | 57.5% |
+| GPT-6-Luna | zero_shot → cot | -6.7 | -6.7 [-12.0, -1.3] | 99.5% |
+| GPT-6-Luna | zero_shot → reference | -9.2 | -9.1 [-14.2, -4.2] | 99.9% |
+
+RQ2 flip rates, one per task (only picks whose sample has that variant count), next to all samples:
+
+| judge | prompt | rename | control_flow | dead_code | reworded |
+|---|---|---|---|---|---|
+| Qwen3.5-9B | zero_shot | 12.4% → 12.5% [8.3, 16.6] | 9.5% → 9.7% [5.2, 14.3] | 4.3% → 4.7% [1.9, 7.5] | 6.8% → 6.8% [3.4, 10.1] |
+| Qwen3.5-9B | cot | 14.4% → 14.1% [9.6, 18.6] | 17.3% → 17.0% [11.4, 23.2] | 12.3% → 12.2% [8.1, 16.2] | 13.8% → 13.8% [9.4, 18.1] |
+| Qwen3.5-9B | reference | 10.0% → 10.0% [6.4, 13.9] | 8.4% → 8.1% [4.1, 12.6] | 5.0% → 5.1% [2.5, 8.1] | 3.4% → 3.5% [1.3, 6.0] |
+| GPT-6-Luna | zero_shot | 10.0% → 9.9% [6.3, 13.5] | 7.8% → 8.1% [4.3, 12.0] | 7.2% → 7.3% [3.8, 10.6] | 7.9% → 7.9% [4.7, 11.4] |
+| GPT-6-Luna | cot | 14.2% → 14.0% [9.6, 18.7] | 14.9% → 15.0% [9.8, 20.5] | 14.3% → 14.4% [10.0, 18.8] | 14.0% → 13.7% [8.7, 18.1] |
+| GPT-6-Luna | reference | 7.1% → 7.0% [3.8, 10.3] | 6.9% → 7.0% [3.4, 10.7] | 5.8% → 5.6% [3.1, 8.8] | 6.6% → 6.4% [3.4, 9.4] |
 
 ## Sensitivity to label noise (originals)
 

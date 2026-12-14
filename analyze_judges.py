@@ -22,6 +22,9 @@ Statistics
     "<0.001" when no resample crosses 0). For RQ1 an exact McNemar test on the per-sample right/wrong pairs is
     given too (it ignores the task clustering, so the bootstrap is the main result).
   - RQ2 runs 24 tests (2 judges x 3 prompts x 4 variants); Holm-adjusted p-values are given for those.
+  - MAD (proposal): mean over the 4 variants of |accuracy on variant - accuracy on the same originals|.
+  - RQ3: reference vs zero_shot flip rates, raw and after subtracting each prompt's chance flip rate (Holm, 8 tests).
+  - One sample per task (midway report): 1000 random picks of one sample per task; mean and range over picks.
 
 Usage (project folder, venv active):  python analyze_judges.py
 """
@@ -286,16 +289,42 @@ w("### Accuracy change on the variants (paired, same samples)\n")
 w("Δ BA = BA on the variant − BA on the same samples' originals.\n")
 w("| judge | prompt | " + " | ".join(VARIANTS) + " |")
 w("|---|---|" + "---|" * len(VARIANTS))
+DELTA = {}   # (judge, prompt, variant) -> {"ba"|"rc"|"ri": (point, boot)}: variant minus original, same samples
 for j in JUDGES:
     for p in PROMPTS:
         cells = []
         for v in VARIANTS:
             rv = rows_of(j, p, v)
             ids = {r["sample_id"] for r in rv}
-            pv_, bv, _, _ = ba(rv)
-            po, bo, _, _ = ba(rows_of(j, p, "original", ids))
+            pv_, bv, rcv, riv = ba(rv)
+            po, bo, rco, rio = ba(rows_of(j, p, "original", ids))
             dd = bv - bo
+            DELTA[(j, p, v)] = {"ba": (pv_ - po, dd), "rc": (rcv.point - rco.point, rcv.boot - rco.boot),
+                                "ri": (riv.point - rio.point, riv.boot - rio.boot)}
             cells.append(f"{dci(pv_ - po, dd)} (p {fp(pval(dd))})")
+        w(f"| {NAMES[j]} | {p} | " + " | ".join(cells) + " |")
+
+
+def mad(j, p, key):
+    """Mean absolute deviation from the original over the 4 variants: (point, boot)."""
+    pts = [abs(DELTA[(j, p, v)][key][0]) for v in VARIANTS]
+    boots = np.mean([np.abs(DELTA[(j, p, v)][key][1]) for v in VARIANTS], axis=0)
+    return float(np.mean(pts)), boots
+
+
+w("\n### Mean absolute deviation (MAD) from the original accuracy\n")
+w("MAD = mean over the 4 variants of |accuracy on the variant − accuracy on the same samples' originals|, in "
+  "percentage points; computed for recall on correct code, recall on incorrect code and BA. MAD counts a drop and "
+  "a rise alike, so it is never negative; the bootstrap interval of an absolute value is biased upwards near 0.\n")
+w("| judge | prompt | MAD recall correct | MAD recall incorrect | MAD BA |")
+w("|---|---|---|---|---|")
+for j in JUDGES:
+    for p in PROMPTS:
+        cells = []
+        for key in ("rc", "ri", "ba"):
+            pt, bt = mad(j, p, key)
+            lo, hi = ci(bt)
+            cells.append(f"{100 * pt:.1f} [{100 * lo:.1f}, {100 * hi:.1f}]")
         w(f"| {NAMES[j]} | {p} | " + " | ".join(cells) + " |")
 
 w("\n### Which way do the verdicts flip?\n")
@@ -322,6 +351,110 @@ for j in JUDGES:
             net = fix_c + fix_i - harsh - lenient
             name = f"*{v}*" if v == "chance" else v
             w(f"| {NAMES[j]} | {p} | {name} | {len(pairs)} | {harsh} | {lenient} | {fix_c} | {fix_i} | {net:+d} |")
+
+# ---------------------------------------------------------------------------------------------- RQ3
+w("\n## RQ3: does a reference solution make the judges more robust?\n")
+w("Compares the reference prompt with zero_shot: the same judge, the same samples and variants, the only "
+  "difference is the reference solution in the prompt (cot is not the comparison: it also adds reasoning). "
+  "Paired per sample: a flip is computed per prompt against that prompt's own verdict on the original.\n")
+w("- *Δ flip* = flip rate with reference − flip rate with zero_shot (negative = the reference reduces flips).")
+w("- *Δ excess* = the same difference after subtracting each prompt's chance flip rate (noise baseline), because "
+  "the two prompts are not equally noisy (e.g. GPT: 8% vs 3% by chance).")
+w("- p: bootstrap over tasks; Holm over the 8 tests of each column.\n")
+rq3 = []
+for j in JUDGES:
+    for v in VARIANTS:
+        fl = {}
+        for p in ("zero_shot", "reference"):
+            fl[p] = {r["sample_id"]: (r["task_id"], r["verdict"] != V[(j, p, "original", r["sample_id"])]["verdict"])
+                     for r in rows_of(j, p, v)}
+        ids = sorted(set(fl["zero_shot"]) & set(fl["reference"]))
+        fz = Ratio(fl["zero_shot"][s] for s in ids)
+        fr = Ratio(fl["reference"][s] for s in ids)
+        d_raw = fr.boot - fz.boot
+        d_exc = (fr.boot - CHANCE[(j, "reference")].boot) - (fz.boot - CHANCE[(j, "zero_shot")].boot)
+        pt_exc = (fr.point - CHANCE[(j, "reference")].point) - (fz.point - CHANCE[(j, "zero_shot")].point)
+        rq3.append((j, v, len(ids), fz, fr, d_raw, pval(d_raw), pt_exc, d_exc, pval(d_exc)))
+adj_raw = holm([t[6] for t in rq3])
+adj_exc = holm([t[9] for t in rq3])
+w("| judge | variant | n | flip zero_shot | flip reference | Δ flip | p (Holm) | Δ excess over chance | p (Holm) |")
+w("|---|---|---|---|---|---|---|---|---|")
+for (j, v, n, fz, fr, d_raw, p_raw, pt_exc, d_exc, p_exc), a_raw, a_exc in zip(rq3, adj_raw, adj_exc):
+    w(f"| {NAMES[j]} | {v} | {n} | {pct(fz.point)} | {pct(fr.point)} | {dci(fr.point - fz.point, d_raw)} | "
+      f"{fp(p_raw)} ({fp(a_raw)}) | {dci(pt_exc, d_exc)} | {fp(p_exc)} ({fp(a_exc)}) |")
+
+w("\nAccuracy deviation with and without the reference (MAD of BA, from the MAD table; Δ = reference − zero_shot, "
+  "negative = the reference keeps accuracy steadier):\n")
+w("| judge | MAD BA zero_shot | MAD BA reference | Δ MAD | p |")
+w("|---|---|---|---|---|")
+for j in JUDGES:
+    pz, bz = mad(j, "zero_shot", "ba")
+    pr, br = mad(j, "reference", "ba")
+    w(f"| {NAMES[j]} | {100 * pz:.1f} | {100 * pr:.1f} | {dci(pr - pz, br - bz)} | {fp(pval(br - bz))} |")
+
+# ---------------------------------------------------------------------------------------------- one per task
+D = 1000
+w("\n## Robustness check: one sample per task\n")
+w(f"Samples of the same task are not independent (up to 2 correct + 2 incorrect per task). The intervals above "
+  f"already account for this (bootstrap over tasks); as promised in the midway report, the main numbers are also "
+  f"recomputed on one sample per task: {D} random picks of one sample from each of the {T} tasks (fixed seed), "
+  f"giving the mean over picks and, in brackets, the 2.5–97.5% range over picks (how much the choice of sample "
+  f"matters, not a confidence interval).\n")
+by_task = defaultdict(list)
+for s_ in samples:
+    by_task[str(s_["task_id"])].append(s_["sample_id"])
+prng = np.random.default_rng(SEED + 1)
+PICKS = [[by_task[t][k] for t, k in zip(TASKS, prng.integers(0, 10 ** 6, T) % np.array([len(by_task[t]) for t in TASKS]))]
+         for _ in range(D)]
+
+
+def per_pick(fn):
+    vals = np.array([fn(set(pk)) for pk in PICKS])
+    return vals.mean(), np.percentile(vals, 2.5), np.percentile(vals, 97.5), vals
+
+
+def ba_ids(j, p, v, ids):
+    rs = [V[(j, p, v, s_)] for s_ in ids if (j, p, v, s_) in V]
+    c = [right(r) for r in rs if r["label"] == "correct"]
+    i = [right(r) for r in rs if r["label"] == "incorrect"]
+    return (np.mean(c) + np.mean(i)) / 2
+
+
+def fmt_pick(m, lo, hi, sign=False):
+    f, u = ("+.1f", "") if sign else (".1f", "%")   # signed values are differences in points
+    return f"{100 * m:{f}}{u} [{100 * lo:{f}}, {100 * hi:{f}}]"
+
+
+w("| judge | prompt | BA, all 600 | BA, one per task |")
+w("|---|---|---|---|")
+for j in JUDGES:
+    for p in PROMPTS:
+        m, lo, hi, _ = per_pick(lambda ids: ba_ids(j, p, "original", ids))
+        w(f"| {NAMES[j]} | {p} | {pct(ORIG[(j, p)][0])} | {fmt_pick(m, lo, hi)} |")
+w("\nRQ1 comparisons (Δ BA in points; *same sign* = share of picks where the difference has the same sign as "
+  "with all 600 samples):\n")
+w("| judge | comparison | Δ BA, all 600 | Δ BA, one per task | same sign |")
+w("|---|---|---|---|---|")
+for j in JUDGES:
+    for p2 in ("cot", "reference"):
+        full_d = ORIG[(j, p2)][0] - ORIG[(j, "zero_shot")][0]
+        m, lo, hi, vals = per_pick(lambda ids: ba_ids(j, p2, "original", ids) - ba_ids(j, "zero_shot", "original", ids))
+        w(f"| {NAMES[j]} | zero_shot → {p2} | {100 * full_d:+.1f} | {fmt_pick(m, lo, hi, True)} | "
+          f"{pct(np.mean(np.sign(vals) == np.sign(full_d)))} |")
+w("\nRQ2 flip rates, one per task (only picks whose sample has that variant count), next to all samples:\n")
+w("| judge | prompt | " + " | ".join(VARIANTS) + " |")
+w("|---|---|" + "---|" * len(VARIANTS))
+for j in JUDGES:
+    for p in PROMPTS:
+        cells = []
+        for v in VARIANTS:
+            def flip_ids(ids):
+                rs = [V[(j, p, v, s_)] for s_ in ids if (j, p, v, s_) in V]
+                return np.mean([r["verdict"] != V[(j, p, "original", r["sample_id"])]["verdict"] for r in rs])
+            m, lo, hi, _ = per_pick(flip_ids)
+            full_f = next(t[3].point for t in tests if t[:3] == (j, p, v))
+            cells.append(f"{pct(full_f)} → {fmt_pick(m, lo, hi)}")
+        w(f"| {NAMES[j]} | {p} | " + " | ".join(cells) + " |")
 
 # ---------------------------------------------------------------------------------------------- sensitivity
 w("\n## Sensitivity to label noise (originals)\n")
