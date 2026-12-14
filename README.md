@@ -1,6 +1,6 @@
 # How Robust Are Small Language Models as Code-Correctness Judges to Semantically Equivalent Changes?
 
-Code and data for our Neural Code Analysis 2026 final project (Darren Ng, Tan Jia Wei, Yang Quan Kang Sean).
+Code and data for our Neural Code Analysis 2026 final project (Yang Quan Kang Sean, Darren Ng, Tan Jia Wei).
 The report is `Neural Code Analysis - Final Project Report.docx`; the proposal and midway report are the two PDFs.
 
 We test two small LLM judges, **Qwen3.5-9B** (open-weight, via OpenRouter on DeepInfra) and **GPT-6-Luna**
